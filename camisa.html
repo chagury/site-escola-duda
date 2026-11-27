@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha Camisa — Escola da Duda</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/camisa.css">
+  <script src="js/conteudo.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/tema.js"></script>
+  <script src="js/core/header.js"></script>
+  <script>Duda.Tema.aplicarTema();</script>
+</head>
+<body>
+  <header id="topo"></header>
+
+  <main>
+    <section class="camisa-secao secao-alternada">
+      <div class="container">
+        <div class="camisa-cabecalho">
+          <div>
+            <h1>Minha Camisa</h1>
+            <p>Edição street para usar no dia a dia: escolha estampa, cores, fontes, nome, posição e arraste o escudo.</p>
+          </div>
+          <div class="camisa-lado-switch" role="group" aria-label="Lado da camisa">
+            <button id="btn-lado-frente" type="button" class="camisa-lado-btn ativo" aria-pressed="true">Frente</button>
+            <button id="btn-lado-costas" type="button" class="camisa-lado-btn" aria-pressed="false">Costas</button>
+          </div>
+        </div>
+
+        <div class="camisa-workspace">
+          <div class="camisa-palco">
+            <div class="camisa-ferramentas" aria-label="Ferramentas de visualização">
+              <button id="btn-zoom-mais" type="button" class="ferramenta-btn" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
+              <span id="camisa-zoom-texto" class="ferramenta-zoom-valor">100%</span>
+              <button id="btn-zoom-menos" type="button" class="ferramenta-btn" title="Diminuir zoom" aria-label="Diminuir zoom">−</button>
+              <button id="btn-zoom-reset" type="button" class="ferramenta-btn" title="Resetar zoom" aria-label="Resetar zoom">1:1</button>
+              <button id="btn-girar" type="button" class="ferramenta-btn" title="Girar frente/costas" aria-label="Girar para as costas da camisa">↻</button>
+            </div>
+
+            <div class="camisa-palco-conteudo">
+              <div class="camisa-visor">
+                <div id="camisa-visor-inner" class="camisa-visor-inner">
+                  <svg id="camisa-svg" class="camisa-svg" role="img" aria-label="Pré-visualização interativa da sua camisa personalizada"></svg>
+                </div>
+              </div>
+              <div class="camisa-palco-rodape">
+                <span id="camisa-lado-badge" class="camisa-lado-badge">Frente</span>
+                <p id="camisa-dica" class="camisa-dica">Dica: arraste o escudo ou o texto na camisa (mouse ou toque).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="camisa-painel-coluna">
+            <div class="camisa-painel">
+              <div class="camisa-abas" role="tablist" aria-label="Opções de personalização">
+                <button type="button" class="camisa-aba-btn ativo" role="tab" aria-selected="true" data-aba-alvo="design">Design</button>
+                <button type="button" class="camisa-aba-btn" role="tab" aria-selected="false" data-aba-alvo="cores">Cores</button>
+                <button type="button" class="camisa-aba-btn" role="tab" aria-selected="false" data-aba-alvo="texto">Texto</button>
+                <button type="button" class="camisa-aba-btn" role="tab" aria-selected="false" data-aba-alvo="logo">Logo</button>
+              </div>
+
+              <div class="camisa-aba-corpo">
+                <div role="tabpanel" data-aba-painel="design">
+                  <h2 class="camisa-painel-titulo">Escolha a estampa</h2>
+                  <div id="grade-estampas" class="grade-estampas"></div>
+                </div>
+
+                <div role="tabpanel" data-aba-painel="cores" hidden>
+                  <div class="camisa-painel-secao">
+                    <h2 class="camisa-painel-titulo">Cores da camisa</h2>
+                    <div class="cores-lista">
+                      <div class="cor-linha">
+                        <label for="cor-base">Cor principal</label>
+                        <div class="cor-controle">
+                          <span id="leitura-cor-base" class="cor-codigo"></span>
+                          <input id="cor-base" type="color">
+                        </div>
+                      </div>
+                      <div class="cor-linha">
+                        <label for="cor-detalhe">Cor de detalhe</label>
+                        <div class="cor-controle">
+                          <span id="leitura-cor-detalhe" class="cor-codigo"></span>
+                          <input id="cor-detalhe" type="color">
+                        </div>
+                      </div>
+                      <div class="cor-linha">
+                        <label for="cor-gola">Cor da gola</label>
+                        <div class="cor-controle">
+                          <span id="leitura-cor-gola" class="cor-codigo"></span>
+                          <input id="cor-gola" type="color">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="camisa-painel-secao">
+                    <h2 class="camisa-painel-titulo">Paletas prontas</h2>
+                    <div id="grade-paletas" class="grade-paletas"></div>
+                  </div>
+                </div>
+
+                <div role="tabpanel" data-aba-painel="texto" hidden>
+                  <div class="camisa-painel-secao">
+                    <h2 class="camisa-painel-titulo">Estampa frontal (Street)</h2>
+                    <div class="camisa-campos">
+                      <div class="campo">
+                        <label for="frente-texto-valor">Texto da frente (até 12 caracteres)</label>
+                        <input id="frente-texto-valor" type="text" placeholder="Ex.: DUDA FC">
+                      </div>
+                      <div class="camisa-grid-2">
+                        <div class="campo">
+                          <label for="frente-texto-fonte">Fonte da frente</label>
+                          <select id="frente-texto-fonte"></select>
+                        </div>
+                        <div class="campo">
+                          <label for="frente-texto-cor">Cor</label>
+                          <input id="frente-texto-cor" type="color">
+                        </div>
+                      </div>
+                      <div class="campo-range">
+                        <div class="campo-range-topo">
+                          <label for="frente-texto-x">Posição horizontal (frente)</label>
+                        </div>
+                        <input id="frente-texto-x" type="range" min="0" max="100">
+                      </div>
+                      <div class="campo-range">
+                        <div class="campo-range-topo">
+                          <label for="frente-texto-y">Posição vertical (frente)</label>
+                        </div>
+                        <input id="frente-texto-y" type="range" min="0" max="100">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="camisa-painel-secao">
+                    <h2 class="camisa-painel-titulo">Costas — Nome, Número e Posição</h2>
+                    <div class="camisa-campos">
+                      <div class="campo">
+                        <label for="costas-nome-valor">Nome nas costas (até 12 caracteres)</label>
+                        <input id="costas-nome-valor" type="text" placeholder="Ex.: DUDA">
+                      </div>
+                      <div class="camisa-grid-2">
+                        <div class="campo">
+                          <label for="costas-nome-fonte">Fonte do nome</label>
+                          <select id="costas-nome-fonte"></select>
+                        </div>
+                        <div class="campo">
+                          <label for="costas-nome-cor">Cor</label>
+                          <input id="costas-nome-cor" type="color">
+                        </div>
+                      </div>
+                      <div class="campo-range">
+                        <div class="campo-range-topo">
+                          <label for="costas-nome-y">Altura do nome</label>
+                        </div>
+                        <input id="costas-nome-y" type="range" min="0" max="100">
+                      </div>
+
+                      <div class="campo">
+                        <label for="costas-numero-valor">Número (0 a 99, deixe vazio para ocultar)</label>
+                        <input id="costas-numero-valor" type="number" min="0" max="99" placeholder="Sem número">
+                      </div>
+                      <div class="camisa-grid-2">
+                        <div class="campo">
+                          <label for="costas-numero-fonte">Fonte do número</label>
+                          <select id="costas-numero-fonte"></select>
+                        </div>
+                        <div class="campo">
+                          <label for="costas-numero-cor">Cor</label>
+                          <input id="costas-numero-cor" type="color">
+                        </div>
+                      </div>
+                      <div class="campo-range">
+                        <div class="campo-range-topo">
+                          <label for="costas-numero-y">Altura do número</label>
+                        </div>
+                        <input id="costas-numero-y" type="range" min="0" max="100">
+                      </div>
+
+                      <div class="campo">
+                        <label for="costas-posicao">Posição em campo (texto livre, até 12 caracteres)</label>
+                        <input id="costas-posicao" type="text" placeholder="Ex.: Atacante, Ala, Camisa 10">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div role="tabpanel" data-aba-painel="logo" hidden>
+                  <h2 class="camisa-painel-titulo">Escudo da Escola</h2>
+                  <div class="camisa-campos">
+                    <p>Arraste o escudo diretamente sobre a frente da camisa (com mouse ou dedo) ou ajuste pelos controles abaixo.</p>
+
+                    <div class="campo-range">
+                      <div class="campo-range-topo">
+                        <label for="logo-escala">Tamanho do escudo</label>
+                        <span id="leitura-logo-escala" class="campo-range-valor">100%</span>
+                      </div>
+                      <input id="logo-escala" type="range" min="0.5" max="2" step="0.05">
+                    </div>
+
+                    <div class="campo-range">
+                      <div class="campo-range-topo">
+                        <label for="logo-x">Posição horizontal</label>
+                      </div>
+                      <input id="logo-x" type="range" min="0" max="100">
+                    </div>
+
+                    <div class="campo-range">
+                      <div class="campo-range-topo">
+                        <label for="logo-y">Posição vertical</label>
+                      </div>
+                      <input id="logo-y" type="range" min="0" max="100">
+                    </div>
+
+                    <div>
+                      <p class="camisa-painel-titulo">Atalhos de posição</p>
+                      <div class="logo-presets">
+                        <button type="button" class="logo-preset-btn" data-logo-preset data-logo-x="68" data-logo-y="26">Peito esquerdo</button>
+                        <button type="button" class="logo-preset-btn" data-logo-preset data-logo-x="50" data-logo-y="28">Centro</button>
+                        <button type="button" class="logo-preset-btn" data-logo-preset data-logo-x="32" data-logo-y="26">Peito direito</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="camisa-acoes" aria-label="Ações da camisa">
+              <button id="btn-salvar" type="button" class="camisa-acao-btn">
+                <span class="camisa-acao-icone" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                </span>
+                <span>Salvar</span>
+              </button>
+              <button id="btn-baixar" type="button" class="camisa-acao-btn primaria">
+                <span class="camisa-acao-icone" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </span>
+                <span>Baixar imagem</span>
+              </button>
+              <button id="btn-restaurar" type="button" class="camisa-acao-btn">
+                <span class="camisa-acao-icone" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                </span>
+                <span>Restaurar padrão</span>
+              </button>
+            </div>
+
+            <p id="camisa-status" class="camisa-status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <p>Escola da Duda • Futebol Feminino</p>
+    </div>
+  </footer>
+
+  <script src="js/camisa/fontes-base64.js"></script>
+  <script src="js/camisa/modelo.js"></script>
+  <script src="js/camisa/render.js"></script>
+  <script src="js/camisa/ui.js"></script>
+  <script>
+    Duda.Header.montarHeader(document, 'camisa.html');
+    Duda.CamisaUI.iniciar(document);
+  </script>
+</body>
+</html>
