@@ -108,4 +108,25 @@ describe('Duda.Cenas', () => {
     }
     assert.equal(Cenas.obterPergunta('banco'), null);
   });
+
+  it('calcularResultado retorna metadados completos da classe vencedora, desempate e fallback padrão', () => {
+    const Cenas = require('../js/game/cenas.js');
+    const Tema = require('../js/core/tema.js');
+
+    const paredao = Cenas.calcularResultado(['paredao', 'paredao', 'maestra', 'xerifa', 'artilheira']);
+    assert.deepEqual(paredao, Tema.CLASSES.find((c) => c.id === 'paredao'));
+
+    const empate = Cenas.calcularResultado(['paredao', 'xerifa', 'paredao', 'xerifa', 'maestra']);
+    assert.equal(empate.id, 'xerifa');
+    assert.equal(empate.nome, 'Xerifa');
+    assert.equal(empate.posicao, 'Zagueira');
+    assert.ok(empate.icone && empate.descricao);
+
+    const vazio = Cenas.calcularResultado([]);
+    assert.equal(vazio.id, 'artilheira');
+    assert.equal(vazio.nome, 'Artilheira');
+
+    const invalido = Cenas.calcularResultado(['desconhecida']);
+    assert.equal(invalido.id, 'artilheira');
+  });
 });

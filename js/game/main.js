@@ -834,7 +834,19 @@
 
     var expandido = false;
 
+    function fecharDropdownHeader() {
+      var dropdown = d.querySelector('.classe-dropdown');
+      var trigger = d.querySelector('.classe-trigger');
+      if (dropdown && dropdown.classList) {
+        dropdown.classList.remove('aberto');
+      }
+      if (trigger && typeof trigger.setAttribute === 'function') {
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+    }
+
     function abrirJogo() {
+      fecharDropdownHeader();
       expandido = true;
       atualizarPainelBanner(d, true);
       iniciar(canvas, {
@@ -858,7 +870,17 @@
 
     var linkHeaderRefazer = d.querySelector('.classe-refazer');
     if (linkHeaderRefazer) {
-      linkHeaderRefazer.addEventListener('click', function () {
+      linkHeaderRefazer.addEventListener('click', function (evt) {
+        if (evt && typeof evt.preventDefault === 'function') {
+          evt.preventDefault();
+        }
+        try {
+          if (root.location && root.location.hash !== '#quiz' && root.history && typeof root.history.replaceState === 'function') {
+            root.history.replaceState(null, '', '#quiz');
+          }
+        } catch (_err) {
+          // Ignora ambientes sem suporte a replaceState em file://.
+        }
         abrirJogo();
       });
     }
@@ -883,9 +905,8 @@
       });
     }
 
-    var Tema = obterModulo('Tema', '../core/tema.js');
     var veioComHashQuiz = root.location && root.location.hash === '#quiz';
-    if (veioComHashQuiz && Tema && Tema.obterClasse() !== 'padrao') {
+    if (veioComHashQuiz) {
       abrirJogo();
     } else {
       atualizarPainelBanner(d, false);

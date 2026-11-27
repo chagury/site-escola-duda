@@ -27,7 +27,7 @@
   padding-block: 3.5rem;
 }
 
-.quiz-hero--compacto {
+.quiz-hero.quiz-hero--compacto {
   min-height: 40vh;
   padding-block: 2.25rem;
 }
@@ -157,7 +157,7 @@
     gap: 1.75rem;
   }
 
-  .quiz-hero {
+  .quiz-hero:not(.quiz-hero--compacto) {
     min-height: 82vh;
     padding-block: 2.5rem;
   }
@@ -168,8 +168,23 @@
     grid-template-columns: 1fr 1fr;
   }
 
+  .quiz-hero.quiz-hero--compacto {
+    padding-block: 1.15rem;
+  }
+
   .quiz-compacto {
-    padding: 1.25rem;
+    padding: 1rem;
+    gap: 0.85rem;
+  }
+
+  .quiz-compacto-texto h1 {
+    font-size: 1.4rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .quiz-compacto-texto p {
+    font-size: 0.85rem;
+    line-height: 1.45;
   }
 
   .quiz-acoes {
@@ -178,5 +193,12 @@
 
   .quiz-acoes .btn {
     width: 100%;
+  }
+
+  .quiz-compacto .quiz-acoes .btn {
+    width: auto;
+    flex: 1 1 130px;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.75rem;
   }
 }
