@@ -335,8 +335,18 @@
     }
   }
 
+  var PALETA_CAMPO = {
+    gramadoClaro: '#2e7d47',
+    gramadoEscuro: '#25693b',
+    areaTecnica: '#1b4a2b',
+    linha: '#eef5ee',
+    sombra: '#12261a',
+    arquibancada: '#182436'
+  };
+
   var api = {
     SPRITES: SPRITES,
+    PALETA_CAMPO: PALETA_CAMPO,
     desenhar: desenhar
   };
 

@@ -6,6 +6,8 @@
   <title>Escola da Duda — Futebol Feminino</title>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/quiz-banner.css">
+  <link rel="stylesheet" href="css/game.css">
   <script src="js/conteudo.js"></script>
   <script src="js/core/storage.js"></script>
   <script src="js/core/tema.js"></script>
@@ -16,22 +18,73 @@
   <header id="topo"></header>
 
   <main>
-    <!-- Ponto de entrada do quiz hero (Task 3) -->
-    <section id="quiz" class="secao secao-alternada" aria-label="Quiz de Classe">
-      <div class="container">
-        <div class="quiz-placeholder">
-          <p class="pixel">EM BREVE • QUIZ INTERATIVO</p>
-          <h1>Descubra sua classe em campo</h1>
-          <p>Do banco ao gol decisivo: em breve você vai jogar o minigame interativo para descobrir se é Paredão, Xerifa, Maestra ou Artilheira.</p>
-          <div class="acoes-linha" style="justify-content: center;">
-            <a class="btn btn-primario" href="agendar.html">Agendar aula experimental</a>
-            <a class="btn btn-contorno" href="escolinha.html">Conhecer a escolinha</a>
+    <section id="quiz" class="quiz-banner" aria-label="Quiz de Classe">
+      <div id="quiz-hero" class="quiz-hero">
+        <div class="container">
+          <div id="quiz-completo" class="quiz-grade">
+            <div>
+              <p class="quiz-eyebrow">MINIGAME INTERATIVO • DO BANCO AO GOL</p>
+              <h1 class="quiz-titulo">Descubra sua classe em campo</h1>
+              <p class="quiz-subtitulo">Entre em campo pelo banco de reservas, fale com o técnico e cada setor do time e finalize o cruzamento decisivo. Sua resposta define a identidade visual de todo o site.</p>
+              <div class="quiz-acoes">
+                <button id="btn-iniciar-quiz" type="button" class="btn btn-primario quiz-cta-principal">Descubra sua classe</button>
+                <a class="btn btn-contorno" href="#conteudo">Explorar a escolinha</a>
+              </div>
+            </div>
+            <aside class="quiz-vitrine" aria-label="As quatro classes da Escola da Duda">
+              <p class="quiz-vitrine-titulo">AS 4 CLASSES DA ESCOLINHA</p>
+              <div class="quiz-classes-lista">
+                <div class="quiz-classe-selo">
+                  <strong>🧤 Paredão</strong>
+                  <span>Goleira</span>
+                </div>
+                <div class="quiz-classe-selo">
+                  <strong>🛡️ Xerifa</strong>
+                  <span>Zagueira</span>
+                </div>
+                <div class="quiz-classe-selo">
+                  <strong>🎯 Maestra</strong>
+                  <span>Meio-campista</span>
+                </div>
+                <div class="quiz-classe-selo">
+                  <strong>⚡ Artilheira</strong>
+                  <span>Atacante</span>
+                </div>
+              </div>
+            </aside>
           </div>
+
+          <div id="quiz-compacto" class="quiz-compacto" hidden>
+            <div class="quiz-compacto-texto">
+              <p class="quiz-eyebrow">SEU ESTILO EM CAMPO</p>
+              <h1 id="quiz-classe-atual">Sua classe</h1>
+              <p id="quiz-classe-descricao"></p>
+            </div>
+            <div class="quiz-acoes">
+              <button id="btn-refazer-quiz" type="button" class="btn btn-destaque">Refazer quiz</button>
+              <a class="btn btn-contorno" href="camisa.html">Minha Camisa</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="quiz-palco" class="quiz-palco container" hidden>
+        <div class="jogo-moldura">
+          <canvas id="jogo-canvas" class="jogo-canvas" width="320" height="240" aria-label="Minigame de futebol em pixel art da Escola da Duda"></canvas>
+          <div class="jogo-dialogo" aria-live="polite">
+            <div class="jogo-dialogo-topo">
+              <span class="jogo-falante"></span>
+              <span class="jogo-progresso"></span>
+            </div>
+            <p class="jogo-fala"></p>
+            <div class="jogo-opcoes" hidden></div>
+          </div>
+          <div class="jogo-resultado" hidden></div>
         </div>
       </div>
     </section>
 
-    <section class="secao">
+    <section id="conteudo" class="secao">
       <div class="container">
         <h2>Explore a Escola da Duda</h2>
         <p>Treinos de futebol feminino pensados para evoluir técnica, confiança e jogo coletivo.</p>
@@ -62,6 +115,15 @@
     </div>
   </footer>
 
-  <script>Duda.Header.montarHeader(document, 'index.html');</script>
+  <script src="js/quiz/perguntas.js"></script>
+  <script src="js/quiz/pontuacao.js"></script>
+  <script src="js/game/sprites.js"></script>
+  <script src="js/game/engine.js"></script>
+  <script src="js/game/cenas.js"></script>
+  <script src="js/game/main.js"></script>
+  <script>
+    Duda.Header.montarHeader(document, 'index.html');
+    Duda.Game.montarBanner(document);
+  </script>
 </body>
 </html>

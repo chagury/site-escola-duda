@@ -1,0 +1,903 @@
+(function (root) {
+  'use strict';
+
+  var VELOCIDADE_JOGADORA = 120;
+  var VELOCIDADE_TEXTO_CPS = 42;
+  var DURACAO_CRUZAMENTO = 0.85;
+  var DURACAO_CHUTE = 0.38;
+  var DURACAO_CELEBRACAO = 1.15;
+
+  var controladorAtivo = null;
+
+  function obterModulo(nome, caminho) {
+    if (root.Duda && root.Duda[nome]) return root.Duda[nome];
+    if (typeof require === 'function') {
+      try {
+        return require(caminho);
+      } catch (_err) {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  function lerCores(doc) {
+    var Sprites = obterModulo('Sprites', './sprites.js');
+    var campo = (Sprites && Sprites.PALETA_CAMPO) || {};
+    var alvo = doc && doc.documentElement ? doc.documentElement : null;
+    var estilo = alvo && typeof root.getComputedStyle === 'function'
+      ? root.getComputedStyle(alvo)
+      : null;
+
+    function token(nome, fallback) {
+      if (!estilo) return fallback;
+      var val = estilo.getPropertyValue(nome);
+      return val && val.trim() ? val.trim() : fallback;
+    }
+
+    return {
+      fundo: token('--cor-fundo', 'black'),
+      fundo2: token('--cor-fundo-2', 'black'),
+      texto: token('--cor-texto', 'white'),
+      primaria: token('--cor-primaria', 'white'),
+      destaque: token('--cor-destaque', 'yellow'),
+      borda: token('--cor-borda', 'white'),
+      jogoFundo: token('--cor-jogo-fundo', 'black'),
+      jogoBorda: token('--cor-jogo-borda', 'white'),
+      jogoTexto: token('--cor-jogo-texto', 'white'),
+      campo: campo
+    };
+  }
+
+  function converterPonto(canvas, evt) {
+    var Engine = obterModulo('Engine', './engine.js');
+    var largura = Engine ? Engine.LARGURA : 320;
+    var altura = Engine ? Engine.ALTURA : 240;
+    var rect = canvas.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) {
+      return { x: 0, y: 0 };
+    }
+    return {
+      x: ((evt.clientX - rect.left) / rect.width) * largura,
+      y: ((evt.clientY - rect.top) / rect.height) * altura
+    };
+  }
+
+  function sincronizarHeader(doc, classeId) {
+    var Tema = obterModulo('Tema', '../core/tema.js');
+    if (!doc || !Tema) return;
+
+    var info = null;
+    for (var i = 0; i < Tema.CLASSES.length; i += 1) {
+      if (Tema.CLASSES[i].id === classeId) {
+        info = Tema.CLASSES[i];
+        break;
+      }
+    }
+
+    var iconeEl = doc.querySelector('.classe-trigger-icone');
+    var nomeEl = doc.querySelector('.classe-trigger-nome');
+    if (iconeEl) iconeEl.textContent = info ? info.icone : '⚽';
+    if (nomeEl) nomeEl.textContent = info ? info.nome : 'Classe';
+
+    var botoes = doc.querySelectorAll('[data-classe-opcao]');
+    for (var j = 0; j < botoes.length; j += 1) {
+      var b = botoes[j];
+      var ativo = b.dataset && b.dataset.classeOpcao === classeId;
+      b.classList.toggle('ativo', ativo);
+      b.setAttribute('aria-current', ativo ? 'true' : 'false');
+    }
+  }
+
+  function atualizarPainelBanner(doc, estadoExpandido) {
+    var Tema = obterModulo('Tema', '../core/tema.js');
+    var secao = doc.getElementById('quiz');
+    if (!secao || !Tema) return;
+
+    var hero = doc.getElementById('quiz-hero');
+    var palco = doc.getElementById('quiz-palco');
+    var compactoBox = doc.getElementById('quiz-compacto');
+    var completoBox = doc.getElementById('quiz-completo');
+    var classeId = Tema.obterClasse();
+    var temClasse = classeId !== 'padrao';
+
+    if (hero) {
+      hero.classList.toggle('quiz-hero--compacto', temClasse && !estadoExpandido);
+      hero.hidden = Boolean(estadoExpandido);
+    }
+    if (palco) {
+      palco.hidden = !estadoExpandido;
+    }
+    if (completoBox) {
+      completoBox.hidden = temClasse;
+    }
+    if (compactoBox) {
+      compactoBox.hidden = !temClasse;
+      if (temClasse) {
+        var info = null;
+        for (var i = 0; i < Tema.CLASSES.length; i += 1) {
+          if (Tema.CLASSES[i].id === classeId) {
+            info = Tema.CLASSES[i];
+            break;
+          }
+        }
+        var tituloCompacto = doc.getElementById('quiz-classe-atual');
+        var descCompacta = doc.getElementById('quiz-classe-descricao');
+        if (tituloCompacto && info) {
+          tituloCompacto.textContent = 'Sua classe: ' + info.icone + ' ' + info.nome;
+        }
+        if (descCompacta && info) {
+          descCompacta.textContent = info.posicao + ' — ' + info.descricao;
+        }
+      }
+    }
+  }
+
+  function desenharAlvo(ctx, x, y, cores, tempo, mostrarSeta) {
+    var Sprites = obterModulo('Sprites', './sprites.js');
+    var pulso = (Math.sin(tempo * 6) + 1) * 0.5;
+    var raio = Math.round(14 + pulso * 4);
+
+    ctx.save();
+    ctx.strokeStyle = cores.destaque;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.55 + pulso * 0.4;
+    ctx.beginPath();
+    ctx.arc(Math.round(x), Math.round(y), raio, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    if (mostrarSeta && Sprites) {
+      var pisca = Math.floor(tempo * 5) % 2 === 0;
+      var bob = Math.round(Math.sin(tempo * 6) * 3);
+      ctx.save();
+      ctx.globalAlpha = pisca ? 1 : 0.3;
+      Sprites.desenhar(ctx, 'seta', x - 9, y - 40 + bob, 2);
+      ctx.restore();
+    }
+  }
+
+  function desenharCampo(ctx, cameraY, cores, estado, extras) {
+    var Sprites = obterModulo('Sprites', './sprites.js');
+    var Engine = obterModulo('Engine', './engine.js');
+    var Cenas = obterModulo('Cenas', './cenas.js');
+    var LARGURA = Engine ? Engine.LARGURA : 320;
+    var ALTURA = Engine ? Engine.ALTURA : 240;
+    var campo = cores.campo;
+
+    ctx.fillStyle = cores.fundo;
+    ctx.fillRect(0, 0, LARGURA, ALTURA);
+
+    ctx.save();
+    ctx.translate(0, -Math.round(cameraY));
+
+    // Faixa superior do estádio e placas
+    ctx.fillStyle = campo.arquibancada || cores.fundo2;
+    ctx.fillRect(0, 0, LARGURA, 74);
+
+    ctx.fillStyle = cores.fundo2;
+    ctx.fillRect(16, 14, LARGURA - 32, 12);
+    ctx.fillStyle = cores.primaria;
+    ctx.fillRect(24, 17, 68, 6);
+    ctx.fillRect(228, 17, 68, 6);
+    ctx.fillStyle = cores.destaque;
+    ctx.fillRect(102, 17, 116, 6);
+
+    // Faixas horizontais do gramado
+    var yFaixa = 26;
+    var indiceFaixa = 0;
+    while (yFaixa < 586) {
+      var alturaFaixa = Math.min(40, 586 - yFaixa);
+      ctx.fillStyle = indiceFaixa % 2 === 0
+        ? (campo.gramadoClaro || cores.fundo2)
+        : (campo.gramadoEscuro || cores.fundo);
+      ctx.fillRect(0, yFaixa, LARGURA, alturaFaixa);
+      yFaixa += 40;
+      indiceFaixa += 1;
+    }
+
+    // Zona técnica / banco abaixo da linha de fundo
+    ctx.fillStyle = campo.areaTecnica || cores.fundo2;
+    ctx.fillRect(0, 586, LARGURA, 154);
+
+    // Linhas do campo
+    ctx.fillStyle = campo.linha || cores.texto;
+    // Laterais e linhas de fundo
+    ctx.fillRect(24, 74, 272, 2);
+    ctx.fillRect(24, 586, 272, 2);
+    ctx.fillRect(24, 74, 2, 514);
+    ctx.fillRect(294, 74, 2, 514);
+
+    // Linha do meio-campo e círculo central
+    ctx.fillRect(24, 330, 272, 2);
+    ctx.strokeStyle = campo.linha || cores.texto;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(160, 331, 34, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillRect(158, 329, 4, 4);
+
+    // Grande área e pequena área adversária (topo)
+    ctx.strokeRect(80, 75, 160, 84);
+    ctx.strokeRect(120, 75, 80, 30);
+    ctx.fillRect(158, 128, 4, 4);
+
+    // Grande área e pequena área nossa (base)
+    ctx.strokeRect(80, 502, 160, 84);
+    ctx.strokeRect(120, 556, 80, 30);
+    ctx.fillRect(158, 534, 4, 4);
+
+    // Marcação da área técnica do banco
+    ctx.fillStyle = campo.linha || cores.texto;
+    ctx.fillRect(24, 654, 88, 2);
+    ctx.fillRect(24, 654, 2, 54);
+    ctx.fillRect(110, 654, 2, 54);
+
+    // Sombras e sprites estáticos (banco e gol)
+    if (Sprites) {
+      ctx.fillStyle = campo.sombra || cores.fundo;
+      ctx.fillRect(36, 694, 34, 4);
+      Sprites.desenhar(ctx, 'banco', 34, 672, 2);
+      Sprites.desenhar(ctx, 'gol', 112, 26, 3);
+    }
+
+    // NPCs das estações
+    var npcs = ['tecnico', 'goleiro', 'zaga', 'meio', 'ataque'];
+    for (var n = 0; n < npcs.length; n += 1) {
+      var est = Cenas.obterEstacao(npcs[n]);
+      if (est && est.posicaoNpc && Sprites) {
+        ctx.fillStyle = campo.sombra || cores.fundo;
+        ctx.fillRect(Math.round(est.posicaoNpc.x - 8), Math.round(est.posicaoNpc.y + 10), 16, 4);
+        Sprites.desenhar(
+          ctx,
+          est.sprite,
+          est.posicaoNpc.x - 12,
+          est.posicaoNpc.y - 18,
+          2
+        );
+      }
+    }
+
+    // Companheira na ponta direita pronta para o cruzamento
+    if (Sprites) {
+      ctx.fillStyle = campo.sombra || cores.fundo;
+      ctx.fillRect(266, 152, 16, 4);
+      Sprites.desenhar(ctx, 'meia', 262, 124, 2);
+      if (estado.etapa !== 'cruzamento' && estado.etapa !== 'gol' && estado.etapa !== 'resultado') {
+        Sprites.desenhar(ctx, 'bola', 248, 140, 2);
+      }
+    }
+
+    // Alvo piscando com seta quando aguardando clique em estação
+    if (extras.esperandoCliqueEstacao && extras.alvoAtual) {
+      desenharAlvo(ctx, extras.alvoAtual.x, extras.alvoAtual.y, cores, extras.tempo, true);
+    }
+
+    // Jogadora controlada
+    if (Sprites) {
+      var px = extras.jogadoraPos.x;
+      var py = extras.jogadoraPos.y;
+      ctx.strokeStyle = cores.destaque;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(Math.round(px), Math.round(py + 10), 10, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = campo.sombra || cores.fundo;
+      ctx.fillRect(Math.round(px - 8), Math.round(py + 9), 16, 4);
+
+      var quadroAndar = (extras.andando || estado.etapa === 'gol') &&
+        Math.floor(extras.tempo * 7) % 2 === 1;
+      var spriteJogadora = quadroAndar ? 'jogadora_2' : 'jogadora';
+      var pulo = estado.etapa === 'gol' && extras.golCelebrando
+        ? -Math.abs(Math.round(Math.sin(extras.tempo * 10) * 6))
+        : 0;
+      Sprites.desenhar(ctx, spriteJogadora, px - 12, py - 20 + pulo, 2);
+    }
+
+    // Bola em movimento no cruzamento e no gol
+    if (Sprites && (estado.etapa === 'cruzamento' || estado.etapa === 'gol')) {
+      var bx = extras.bolaPos.x;
+      var by = extras.bolaPos.y;
+      var altura = extras.bolaAltura;
+
+      ctx.fillStyle = campo.sombra || cores.fundo;
+      ctx.fillRect(Math.round(bx - 6), Math.round(by + 5), 12, 4);
+
+      if (estado.etapa === 'cruzamento' && extras.bolaClicavel) {
+        desenharAlvo(ctx, bx, by - altura, cores, extras.tempo, true);
+      }
+
+      Sprites.desenhar(ctx, 'bola', bx - 8, by - 8 - altura, 2);
+    }
+
+    // Partículas de comemoração do gol
+    if (estado.etapa === 'gol' && extras.particulas.length > 0) {
+      for (var p = 0; p < extras.particulas.length; p += 1) {
+        var part = extras.particulas[p];
+        ctx.fillStyle = cores[part.corChave] || cores.destaque;
+        ctx.fillRect(Math.round(part.x), Math.round(part.y), 4, 4);
+      }
+    }
+
+    ctx.restore();
+
+    // HUD discreto de progresso no canto superior esquerdo
+    var respondidas = estado.respostas ? estado.respostas.length : 0;
+    var textoHud = estado.etapa === 'resultado'
+      ? 'FIM DE JOGO'
+      : 'ESTAÇÃO ' + Math.min(5, respondidas + (estado.etapa === 'banco' ? 0 : 1)) + '/5';
+    if (estado.etapa === 'cruzamento') textoHud = 'CRUZAMENTO!';
+    if (estado.etapa === 'gol') textoHud = 'GOOOOL!';
+
+    ctx.fillStyle = cores.jogoFundo;
+    ctx.fillRect(6, 6, 118, 18);
+    ctx.strokeStyle = cores.jogoBorda;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(6, 6, 118, 18);
+    ctx.fillStyle = cores.destaque;
+    ctx.font = '8px "Press Start 2P", monospace';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(textoHud, 12, 15);
+  }
+
+  function garantirEstruturaJogo(canvas) {
+    var doc = canvas.ownerDocument || document;
+    var moldura = canvas.closest ? canvas.closest('.jogo-moldura') : canvas.parentNode;
+
+    if (!moldura || !moldura.classList || !moldura.classList.contains('jogo-moldura')) {
+      moldura = doc.createElement('div');
+      moldura.className = 'jogo-moldura';
+      if (canvas.parentNode) {
+        canvas.parentNode.insertBefore(moldura, canvas);
+      }
+      moldura.appendChild(canvas);
+    }
+
+    canvas.classList.add('jogo-canvas');
+
+    var dialogo = moldura.querySelector('.jogo-dialogo');
+    if (!dialogo) {
+      dialogo = doc.createElement('div');
+      dialogo.className = 'jogo-dialogo';
+      dialogo.setAttribute('aria-live', 'polite');
+
+      var cabecalho = doc.createElement('div');
+      cabecalho.className = 'jogo-dialogo-topo';
+      var falante = doc.createElement('span');
+      falante.className = 'jogo-falante';
+      var progresso = doc.createElement('span');
+      progresso.className = 'jogo-progresso';
+      cabecalho.appendChild(falante);
+      cabecalho.appendChild(progresso);
+
+      var fala = doc.createElement('p');
+      fala.className = 'jogo-fala';
+
+      var opcoes = doc.createElement('div');
+      opcoes.className = 'jogo-opcoes';
+
+      dialogo.appendChild(cabecalho);
+      dialogo.appendChild(fala);
+      dialogo.appendChild(opcoes);
+      moldura.appendChild(dialogo);
+    }
+
+    var resultadoEl = moldura.querySelector('.jogo-resultado');
+    if (!resultadoEl) {
+      resultadoEl = doc.createElement('div');
+      resultadoEl.className = 'jogo-resultado';
+      resultadoEl.hidden = true;
+      moldura.appendChild(resultadoEl);
+    }
+
+    return {
+      doc: doc,
+      moldura: moldura,
+      dialogo: dialogo,
+      falanteEl: dialogo.querySelector('.jogo-falante'),
+      progressoEl: dialogo.querySelector('.jogo-progresso'),
+      falaEl: dialogo.querySelector('.jogo-fala'),
+      opcoesEl: dialogo.querySelector('.jogo-opcoes'),
+      resultadoEl: resultadoEl
+    };
+  }
+
+  function iniciar(canvas, opcoes) {
+    if (!canvas) return;
+    if (controladorAtivo && typeof controladorAtivo.destruir === 'function') {
+      controladorAtivo.destruir();
+      controladorAtivo = null;
+    }
+
+    var Engine = obterModulo('Engine', './engine.js');
+    var Cenas = obterModulo('Cenas', './cenas.js');
+    var Tema = obterModulo('Tema', '../core/tema.js');
+    if (!Engine || !Cenas || !Tema) return;
+
+    var ui = garantirEstruturaJogo(canvas);
+    var doc = ui.doc;
+    var aoAplicarEstilo = opcoes && typeof opcoes.aoAplicarEstilo === 'function'
+      ? opcoes.aoAplicarEstilo
+      : null;
+
+    var estado = Cenas.criarEstado();
+    var estacaoBanco = Cenas.obterEstacao('banco');
+    var jogadoraPos = {
+      x: estacaoBanco.posicaoJogadora.x,
+      y: estacaoBanco.posicaoJogadora.y
+    };
+    var jogadoraAlvo = null;
+    var andando = false;
+    var emPergunta = false;
+    var cameraAtual = estado.cameraY;
+    var cameraDestino = estado.cameraY;
+    var tempo = 0;
+
+    // Estado do cruzamento e gol
+    var faseCruzamento = 'inativo'; // 'correndo' | 'voando' | 'pronta'
+    var tempoCruzamento = 0;
+    var bolaPos = { x: 268, y: 136 };
+    var bolaAltura = 0;
+    var tempoChute = 0;
+    var tempoCelebracao = 0;
+    var golCelebrando = false;
+    var particulas = [];
+
+    // Typewriter da caixa Undertale
+    var textoAlvo = '';
+    var textoVisivel = 0;
+
+    function definirDialogo(falante, texto, pergunta) {
+      ui.dialogo.hidden = false;
+      ui.resultadoEl.hidden = true;
+      ui.falanteEl.textContent = falante || 'NARRADOR';
+      var total = estado.respostas.length;
+      ui.progressoEl.textContent = total + '/5';
+
+      textoAlvo = texto || '';
+      textoVisivel = 0;
+      ui.falaEl.textContent = '';
+
+      ui.opcoesEl.innerHTML = '';
+      if (pergunta && Array.isArray(pergunta.opcoes)) {
+        ui.opcoesEl.hidden = false;
+        for (var i = 0; i < pergunta.opcoes.length; i += 1) {
+          (function (opcao) {
+            var btn = doc.createElement('button');
+            btn.type = 'button';
+            btn.className = 'jogo-opcao';
+
+            var cursor = doc.createElement('span');
+            cursor.className = 'jogo-opcao-cursor';
+            cursor.setAttribute('aria-hidden', 'true');
+            cursor.textContent = '▶';
+
+            var label = doc.createElement('span');
+            label.textContent = opcao.texto;
+
+            btn.appendChild(cursor);
+            btn.appendChild(label);
+            btn.addEventListener('click', function () {
+              responderPergunta(opcao.classe);
+            });
+            ui.opcoesEl.appendChild(btn);
+          })(pergunta.opcoes[i]);
+        }
+      } else {
+        ui.opcoesEl.hidden = true;
+      }
+    }
+
+    function mostrarResultado() {
+      var classe = Cenas.calcularResultado(estado.respostas);
+      ui.dialogo.hidden = true;
+      ui.resultadoEl.hidden = false;
+      ui.resultadoEl.innerHTML = '';
+
+      var eyebrow = doc.createElement('p');
+      eyebrow.className = 'jogo-resultado-eyebrow';
+      eyebrow.textContent = 'APITO FINAL • RESULTADO';
+
+      var titulo = doc.createElement('h3');
+      titulo.className = 'jogo-resultado-titulo';
+      titulo.appendChild(doc.createTextNode('Você é '));
+      var destaque = doc.createElement('strong');
+      destaque.textContent = classe.nome;
+      titulo.appendChild(destaque);
+      titulo.appendChild(doc.createTextNode('!'));
+
+      var meta = doc.createElement('p');
+      meta.className = 'jogo-resultado-meta';
+      meta.textContent = classe.icone + ' ' + classe.posicao;
+
+      var desc = doc.createElement('p');
+      desc.className = 'jogo-resultado-desc';
+      desc.textContent = classe.descricao;
+
+      var acoes = doc.createElement('div');
+      acoes.className = 'jogo-resultado-acoes';
+
+      var btnAplicar = doc.createElement('button');
+      btnAplicar.type = 'button';
+      btnAplicar.className = 'btn btn-destaque';
+      btnAplicar.textContent = 'Ver o site no meu estilo';
+      btnAplicar.addEventListener('click', function () {
+        Tema.salvarClasse(classe.id);
+        Tema.aplicarTema(doc);
+        sincronizarHeader(doc, classe.id);
+        if (controladorAtivo && typeof controladorAtivo.destruir === 'function') {
+          controladorAtivo.destruir();
+          controladorAtivo = null;
+        }
+        try {
+          if (root.location && root.location.hash === '#quiz' && root.history && typeof root.history.replaceState === 'function') {
+            root.history.replaceState(null, '', root.location.pathname + root.location.search);
+          }
+        } catch (_err) {
+          // Ignora ambientes sem suporte a replaceState em file://.
+        }
+        if (aoAplicarEstilo) {
+          aoAplicarEstilo(classe);
+        }
+        atualizarPainelBanner(doc, false);
+        var conteudoAlvo = doc.getElementById('conteudo') || doc.querySelector('main > section:nth-of-type(2)');
+        if (conteudoAlvo && typeof conteudoAlvo.scrollIntoView === 'function') {
+          conteudoAlvo.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+
+      var btnRefazer = doc.createElement('button');
+      btnRefazer.type = 'button';
+      btnRefazer.className = 'btn btn-contorno';
+      btnRefazer.textContent = 'Jogar novamente';
+      btnRefazer.addEventListener('click', function () {
+        iniciar(canvas, opcoes);
+      });
+
+      acoes.appendChild(btnAplicar);
+      acoes.appendChild(btnRefazer);
+
+      ui.resultadoEl.appendChild(eyebrow);
+      ui.resultadoEl.appendChild(titulo);
+      ui.resultadoEl.appendChild(meta);
+      ui.resultadoEl.appendChild(desc);
+      ui.resultadoEl.appendChild(acoes);
+    }
+
+    function criarParticulasGol() {
+      var chaves = ['destaque', 'primaria', 'texto'];
+      particulas = [];
+      for (var i = 0; i < 28; i += 1) {
+        var ang = (Math.PI * 2 * i) / 28;
+        var vel = 28 + (i % 5) * 14;
+        particulas.push({
+          x: 160,
+          y: 52,
+          vx: Math.cos(ang) * vel,
+          vy: Math.sin(ang) * vel * 0.65 - 12,
+          corChave: chaves[i % chaves.length]
+        });
+      }
+    }
+
+    function abrirPerguntaDaEstacao(etapa) {
+      var est = Cenas.obterEstacao(etapa);
+      var pergunta = Cenas.obterPergunta(etapa);
+      if (!est || !pergunta) return;
+      emPergunta = true;
+      cameraDestino = est.cameraY;
+      definirDialogo(est.nome.toUpperCase(), pergunta.fala, pergunta);
+    }
+
+    function responderPergunta(classeId) {
+      if (!emPergunta) return;
+      emPergunta = false;
+      estado = Cenas.responder(estado, classeId);
+      var novaEst = Cenas.obterEstacao(estado.etapa);
+      if (novaEst) {
+        cameraDestino = novaEst.cameraY;
+      }
+
+      if (estado.etapa === 'cruzamento') {
+        faseCruzamento = 'correndo';
+        tempoCruzamento = 0;
+        andando = true;
+        jogadoraAlvo = novaEst.destinoJogadora;
+        bolaPos = { x: novaEst.origemBola.x, y: novaEst.origemBola.y };
+        bolaAltura = 0;
+        definirDialogo('NARRADOR', novaEst.dica, null);
+        return;
+      }
+
+      if (novaEst) {
+        definirDialogo('NARRADOR', novaEst.dica, null);
+      }
+    }
+
+    function obterAlvoCliqueAtual() {
+      if (emPergunta || andando) return null;
+      if (estado.etapa === 'banco') {
+        return Cenas.obterEstacao('banco').alvo;
+      }
+      if (estado.etapa === 'goleiro' || estado.etapa === 'zaga' || estado.etapa === 'meio' || estado.etapa === 'ataque') {
+        return Cenas.obterEstacao(estado.etapa).alvo;
+      }
+      if (estado.etapa === 'cruzamento' && (faseCruzamento === 'pronta' || (faseCruzamento === 'voando' && tempoCruzamento >= 0.35))) {
+        return { x: bolaPos.x, y: bolaPos.y - bolaAltura, raio: 36 };
+      }
+      return null;
+    }
+
+    function dispararGol() {
+      estado = {
+        etapa: Cenas.proximaEtapa('cruzamento'),
+        respostas: estado.respostas.slice(),
+        cameraY: 0
+      };
+      faseCruzamento = 'inativo';
+      andando = false;
+      tempoChute = 0;
+      tempoCelebracao = 0;
+      golCelebrando = false;
+      particulas = [];
+      definirDialogo('NARRADOR', '* Chute certeiro! Vai pro fundo da rede...', null);
+    }
+
+    function aoPonteiro(evt) {
+      if (evt.pointerType === 'mouse' && typeof evt.button === 'number' && evt.button !== 0) {
+        return;
+      }
+      if (estado.etapa === 'gol' && golCelebrando) {
+        estado = {
+          etapa: Cenas.proximaEtapa('gol'),
+          respostas: estado.respostas.slice(),
+          cameraY: 0
+        };
+        mostrarResultado();
+        return;
+      }
+
+      var alvo = obterAlvoCliqueAtual();
+      if (!alvo) return;
+
+      var ptCanvas = converterPonto(canvas, evt);
+      var ptMundo = { x: ptCanvas.x, y: ptCanvas.y + cameraAtual };
+
+      if (!Engine.cliqueNoAlvo(ptMundo, alvo)) {
+        return;
+      }
+
+      if (estado.etapa === 'cruzamento') {
+        dispararGol();
+        return;
+      }
+
+      var est = Cenas.obterEstacao(estado.etapa);
+      if (est && est.destinoJogadora) {
+        jogadoraAlvo = est.destinoJogadora;
+        andando = true;
+      }
+    }
+
+    function aoClicarFala() {
+      if (textoVisivel < textoAlvo.length) {
+        textoVisivel = textoAlvo.length;
+        ui.falaEl.textContent = textoAlvo;
+      }
+    }
+
+    canvas.addEventListener('pointerdown', aoPonteiro);
+    ui.falaEl.addEventListener('click', aoClicarFala);
+
+    definirDialogo('NARRADOR', estacaoBanco.dica, null);
+
+    var loop = Engine.criarLoop(
+      canvas,
+      function atualizar(dt) {
+        tempo += dt;
+        var fatorCamera = dt > 0 ? 1 - Math.exp(-5 * dt) : 0;
+        cameraAtual = Engine.lerpCamera(cameraAtual, cameraDestino, fatorCamera);
+
+        if (textoVisivel < textoAlvo.length) {
+          textoVisivel = Math.min(textoAlvo.length, textoVisivel + VELOCIDADE_TEXTO_CPS * dt);
+          ui.falaEl.textContent = textoAlvo.slice(0, Math.floor(textoVisivel));
+        }
+
+        if (andando && jogadoraAlvo) {
+          var passo = Engine.mover(jogadoraPos, jogadoraAlvo, VELOCIDADE_JOGADORA, dt);
+          jogadoraPos = { x: passo.x, y: passo.y };
+
+          if (passo.chegou) {
+            andando = false;
+            jogadoraAlvo = null;
+
+            if (estado.etapa === 'banco') {
+              estado = {
+                etapa: Cenas.proximaEtapa('banco'),
+                respostas: estado.respostas.slice(),
+                cameraY: Cenas.obterEstacao('tecnico').cameraY
+              };
+              abrirPerguntaDaEstacao('tecnico');
+            } else if (
+              estado.etapa === 'goleiro' ||
+              estado.etapa === 'zaga' ||
+              estado.etapa === 'meio' ||
+              estado.etapa === 'ataque'
+            ) {
+              abrirPerguntaDaEstacao(estado.etapa);
+            }
+          }
+        }
+
+        if (estado.etapa === 'cruzamento') {
+          var estCruz = Cenas.obterEstacao('cruzamento');
+          if (faseCruzamento === 'correndo' && jogadoraPos.y <= 156) {
+            faseCruzamento = 'voando';
+            tempoCruzamento = 0;
+            definirDialogo('NARRADOR', '* Cruzamento surpresa da ponta! Prepare o chute!', null);
+          }
+
+          if (faseCruzamento === 'voando') {
+            tempoCruzamento += dt;
+            var t = Math.min(1, tempoCruzamento / DURACAO_CRUZAMENTO);
+            bolaPos = {
+              x: estCruz.origemBola.x + (estCruz.alvoBola.x - estCruz.origemBola.x) * t,
+              y: estCruz.origemBola.y + (estCruz.alvoBola.y - estCruz.origemBola.y) * t
+            };
+            bolaAltura = Math.sin(t * Math.PI) * 34;
+
+            if (t >= 1) {
+              faseCruzamento = 'pronta';
+              bolaAltura = 0;
+              definirDialogo('NARRADOR', '* A bola tá na medida! Clique na BOLA para fazer o gol!', null);
+            }
+          } else if (faseCruzamento === 'pronta') {
+            bolaAltura = Math.abs(Math.sin(tempo * 5)) * 7;
+          }
+        }
+
+        if (estado.etapa === 'gol') {
+          var estGol = Cenas.obterEstacao('gol');
+          if (!golCelebrando) {
+            tempoChute += dt;
+            var tc = Math.min(1, tempoChute / DURACAO_CHUTE);
+            var origemChute = Cenas.obterEstacao('cruzamento').alvoBola;
+            bolaPos = {
+              x: origemChute.x + (estGol.alvoRede.x - origemChute.x) * tc,
+              y: origemChute.y + (estGol.alvoRede.y - origemChute.y) * tc
+            };
+            bolaAltura = Math.sin(tc * Math.PI) * 14;
+
+            if (tc >= 1) {
+              golCelebrando = true;
+              bolaAltura = 0;
+              criarParticulasGol();
+              definirDialogo('NARRADOR', estGol.dica, null);
+            }
+          } else {
+            tempoCelebracao += dt;
+            for (var i = 0; i < particulas.length; i += 1) {
+              particulas[i].x += particulas[i].vx * dt;
+              particulas[i].y += particulas[i].vy * dt;
+              particulas[i].vy += 45 * dt;
+            }
+            if (tempoCelebracao >= DURACAO_CELEBRACAO) {
+              estado = {
+                etapa: Cenas.proximaEtapa('gol'),
+                respostas: estado.respostas.slice(),
+                cameraY: 0
+              };
+              mostrarResultado();
+            }
+          }
+        }
+      },
+      function desenhar(ctx) {
+        if (!ctx) return;
+        var cores = lerCores(doc);
+        var alvoAtual = obterAlvoCliqueAtual();
+        var bolaClicavel = estado.etapa === 'cruzamento' &&
+          (faseCruzamento === 'pronta' || (faseCruzamento === 'voando' && tempoCruzamento >= 0.35));
+
+        desenharCampo(ctx, cameraAtual, cores, estado, {
+          tempo: tempo,
+          jogadoraPos: jogadoraPos,
+          andando: andando,
+          alvoAtual: alvoAtual,
+          esperandoCliqueEstacao: Boolean(alvoAtual && estado.etapa !== 'cruzamento'),
+          bolaPos: bolaPos,
+          bolaAltura: bolaAltura,
+          bolaClicavel: bolaClicavel,
+          golCelebrando: golCelebrando,
+          particulas: particulas
+        });
+      }
+    );
+
+    controladorAtivo = {
+      destruir: function () {
+        loop.parar();
+        canvas.removeEventListener('pointerdown', aoPonteiro);
+        ui.falaEl.removeEventListener('click', aoClicarFala);
+      }
+    };
+  }
+
+  function montarBanner(doc) {
+    var d = doc || (typeof document !== 'undefined' ? document : null);
+    if (!d) return;
+
+    var secao = d.getElementById('quiz');
+    var canvas = d.getElementById('jogo-canvas');
+    if (!secao || !canvas) return;
+
+    var expandido = false;
+
+    function abrirJogo() {
+      expandido = true;
+      atualizarPainelBanner(d, true);
+      iniciar(canvas, {
+        aoAplicarEstilo: function () {
+          expandido = false;
+        }
+      });
+      if (typeof secao.scrollIntoView === 'function') {
+        secao.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    var btnIniciar = d.getElementById('btn-iniciar-quiz');
+    var btnRefazer = d.getElementById('btn-refazer-quiz');
+    if (btnIniciar) {
+      btnIniciar.addEventListener('click', abrirJogo);
+    }
+    if (btnRefazer) {
+      btnRefazer.addEventListener('click', abrirJogo);
+    }
+
+    var linkHeaderRefazer = d.querySelector('.classe-refazer');
+    if (linkHeaderRefazer) {
+      linkHeaderRefazer.addEventListener('click', function () {
+        abrirJogo();
+      });
+    }
+
+    if (typeof root.addEventListener === 'function') {
+      root.addEventListener('hashchange', function () {
+        if (root.location && root.location.hash === '#quiz') {
+          abrirJogo();
+        }
+      });
+    }
+
+    if (typeof root.MutationObserver === 'function' && d.documentElement) {
+      var obs = new root.MutationObserver(function () {
+        if (!expandido) {
+          atualizarPainelBanner(d, false);
+        }
+      });
+      obs.observe(d.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-classe']
+      });
+    }
+
+    var Tema = obterModulo('Tema', '../core/tema.js');
+    var veioComHashQuiz = root.location && root.location.hash === '#quiz';
+    if (veioComHashQuiz && Tema && Tema.obterClasse() !== 'padrao') {
+      abrirJogo();
+    } else {
+      atualizarPainelBanner(d, false);
+    }
+  }
+
+  var api = {
+    iniciar: iniciar,
+    montarBanner: montarBanner
+  };
+
+  root.Duda = root.Duda || {};
+  root.Duda.Game = api;
+  if (typeof module !== 'undefined') module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
