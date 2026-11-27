@@ -1,0 +1,3 @@
+Dê duplo clique em index.html.
+Funciona sem internet.
+Para editar textos, abra js/conteudo.js no Bloco de Notas.
