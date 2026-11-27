@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agendar aula — Escola da Duda</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <script src="js/conteudo.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/tema.js"></script>
+  <script src="js/core/header.js"></script>
+  <script>Duda.Tema.aplicarTema();</script>
+</head>
+<body>
+  <header id="topo"></header>
+
+  <main>
+    <section class="secao secao-alternada">
+      <div class="container">
+        <h1>Agendar aula</h1>
+        <p>Preencha seus dados abaixo para enviar uma mensagem pronta no WhatsApp da escolinha.</p>
+
+        <form id="form-agendar" class="formulario">
+          <div class="campo">
+            <label for="nome">Nome da aluna</label>
+            <input id="nome" name="nome" type="text" placeholder="Ex.: Maria Eduarda" required>
+          </div>
+          <div class="campo">
+            <label for="idade">Idade</label>
+            <input id="idade" name="idade" type="number" min="5" max="70" placeholder="Ex.: 14" required>
+          </div>
+          <div class="campo">
+            <label for="dia">Dia preferido</label>
+            <select id="dia" name="dia" required>
+              <option value="Terça-feira">Terça-feira</option>
+              <option value="Quinta-feira">Quinta-feira</option>
+              <option value="Terça e Quinta">Terça e Quinta</option>
+              <option value="Sábado">Sábado</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="horario">Horário</label>
+            <select id="horario" name="horario" required>
+              <option value="09:00">09:00 (Manhã)</option>
+              <option value="10:30">10:30 (Manhã)</option>
+              <option value="18:00">18:00 (Noite)</option>
+              <option value="19:00">19:00 (Noite)</option>
+            </select>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primario">Agendar pelo WhatsApp</button>
+          </div>
+        </form>
+
+        <div id="resultado-whatsapp" class="feedback-whatsapp" hidden>
+          <p>Se o WhatsApp não abriu automaticamente, clique no botão abaixo:</p>
+          <a id="link-whatsapp-gerado" class="btn btn-destaque" href="#" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <p>Escola da Duda • Futebol Feminino</p>
+    </div>
+  </footer>
+
+  <script>
+    Duda.Header.montarHeader(document, 'agendar.html');
+    (function () {
+      var form = document.getElementById('form-agendar');
+      var caixa = document.getElementById('resultado-whatsapp');
+      var linkEl = document.getElementById('link-whatsapp-gerado');
+
+      form.addEventListener('submit', function (evt) {
+        evt.preventDefault();
+        var dados = {
+          nome: document.getElementById('nome').value.trim(),
+          idade: document.getElementById('idade').value.trim(),
+          dia: document.getElementById('dia').value,
+          horario: document.getElementById('horario').value
+        };
+        var numero = (Duda.Conteudo && Duda.Conteudo.escola && Duda.Conteudo.escola.whatsapp) || '5511999990000';
+        var url = Duda.Header.linkWhatsApp(numero, dados);
+        linkEl.href = url;
+        caixa.hidden = false;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    })();
+  </script>
+</body>
+</html>

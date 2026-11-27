@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A escolinha — Escola da Duda</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <script src="js/conteudo.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/tema.js"></script>
+  <script src="js/core/header.js"></script>
+  <script>Duda.Tema.aplicarTema();</script>
+</head>
+<body>
+  <header id="topo"></header>
+
+  <main>
+    <section class="secao secao-alternada">
+      <div class="container">
+        <h1>A escolinha</h1>
+        <div id="sobre-texto"></div>
+        <div class="acoes-linha">
+          <a class="btn btn-primario" href="agendar.html">Agendar aula experimental</a>
+          <a class="btn btn-contorno" href="contato.html">Falar com a equipe</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="container">
+        <h2>Galeria da Escolinha</h2>
+        <p>Espaço reservado para as fotos oficiais dos treinos, torneios e turmas.</p>
+        <div class="grade-cards galeria-placeholder">
+          <!-- TODO dona: substituir placeholders pelas fotos reais em assets/ -->
+          <article class="card">
+            <div class="foto-moldura" aria-label="Espaço reservado para foto de treino técnico">
+              <span>⚽ FOTO 1</span>
+              <small>Treino de fundamentos</small>
+            </div>
+            <h3>Fundamentos e Controle</h3>
+            <p>Trabalho técnico em grupo com bola no pé desde o aquecimento.</p>
+          </article>
+          <article class="card">
+            <div class="foto-moldura" aria-label="Espaço reservado para foto de treino de goleiras e defesa">
+              <span>🧤 FOTO 2</span>
+              <small>Defesa e goleiras</small>
+            </div>
+            <h3>Segurança na Área</h3>
+            <p>Exercícios específicos de posicionamento, saída de bola e cobertura.</p>
+          </article>
+          <article class="card">
+            <div class="foto-moldura" aria-label="Espaço reservado para foto das turmas reunidas">
+              <span>🏆 FOTO 3</span>
+              <small>Jogos e festivais</small>
+            </div>
+            <h3>Espírito de Equipe</h3>
+            <p>Amistosos e festivais para colocar o treino em prática com alegria.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <p>Escola da Duda • Futebol Feminino</p>
+    </div>
+  </footer>
+
+  <script>
+    Duda.Header.montarHeader(document, 'escolinha.html');
+    (function () {
+      var alvo = document.getElementById('sobre-texto');
+      var paragrafos = (Duda.Conteudo && Duda.Conteudo.escola && Duda.Conteudo.escola.sobre) || [];
+      for (var i = 0; i < paragrafos.length; i += 1) {
+        var p = document.createElement('p');
+        p.textContent = paragrafos[i];
+        alvo.appendChild(p);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contato — Escola da Duda</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <script src="js/conteudo.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/tema.js"></script>
+  <script src="js/core/header.js"></script>
+  <script>Duda.Tema.aplicarTema();</script>
+</head>
+<body>
+  <header id="topo"></header>
+
+  <main>
+    <section class="secao secao-alternada">
+      <div class="container">
+        <h1>Contato</h1>
+        <p>Fale com a gente para tirar dúvidas sobre turmas, horários e aulas experimentais.</p>
+
+        <div class="grade-cards">
+          <article class="card">
+            <h3>WhatsApp</h3>
+            <p>Atendimento rápido para agendamentos e informações de matrícula.</p>
+            <a id="contato-whatsapp" class="btn btn-primario" href="#" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
+          </article>
+
+          <article class="card">
+            <h3>Instagram</h3>
+            <p>Acompanhe fotos dos treinos, jogos, novidades e avisos da escolinha.</p>
+            <a id="contato-instagram" class="btn btn-contorno" href="#" target="_blank" rel="noopener noreferrer">@escoladaduda.futfeminino</a>
+          </article>
+
+          <article class="card">
+            <h3>Endereço e Horários</h3>
+            <p id="contato-endereco"></p>
+            <p id="contato-horarios"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <p>Escola da Duda • Futebol Feminino</p>
+    </div>
+  </footer>
+
+  <script>
+    Duda.Header.montarHeader(document, 'contato.html');
+    (function () {
+      var escola = (Duda.Conteudo && Duda.Conteudo.escola) || {};
+      var waEl = document.getElementById('contato-whatsapp');
+      var igEl = document.getElementById('contato-instagram');
+      var endEl = document.getElementById('contato-endereco');
+      var horEl = document.getElementById('contato-horarios');
+
+      var num = String(escola.whatsapp || '5511999990000').replace(/\D/g, '');
+      waEl.href = 'https://wa.me/' + (num.indexOf('55') === 0 ? num : '55' + num);
+      igEl.href = escola.instagram || 'https://www.instagram.com/escoladaduda.futfeminino/';
+      endEl.textContent = escola.endereco || '';
+      horEl.textContent = escola.horarios || '';
+    })();
+  </script>
+</body>
+</html>

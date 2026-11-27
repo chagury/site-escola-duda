@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <path d="M32 4L54 12V30C54 44.5 44.4 55.3 32 60C19.6 55.3 10 44.5 10 30V12L32 4Z" stroke="currentColor" stroke-width="2.5" fill="currentColor" fill-opacity="0.1"/>
+  <path d="M32 9L49 15.2V30C49 41.6 41.5 50.3 32 54.4C22.5 50.3 15 41.6 15 30V15.2L32 9Z" stroke="currentColor" stroke-width="1.5"/>
+  <circle cx="32" cy="30" r="10.5" stroke="currentColor" stroke-width="2"/>
+  <polygon points="32,22.5 36.2,26.8 34.6,32.5 29.4,32.5 27.8,26.8" fill="currentColor"/>
+  <path d="M32 19.5V22.5M42 27L36.2 26.8M38.5 38.5L34.6 32.5M25.5 38.5L29.4 32.5M22 27L27.8 26.8" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M24 14L26.5 11.5L29.5 13.5L32 10L34.5 13.5L37.5 11.5L40 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

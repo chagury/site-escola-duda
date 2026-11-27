@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escola da Duda — Futebol Feminino</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <script src="js/conteudo.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/tema.js"></script>
+  <script src="js/core/header.js"></script>
+  <script>Duda.Tema.aplicarTema();</script>
+</head>
+<body>
+  <header id="topo"></header>
+
+  <main>
+    <!-- Ponto de entrada do quiz hero (Task 3) -->
+    <section id="quiz" class="secao secao-alternada" aria-label="Quiz de Classe">
+      <div class="container">
+        <div class="quiz-placeholder">
+          <p class="pixel">EM BREVE • QUIZ INTERATIVO</p>
+          <h1>Descubra sua classe em campo</h1>
+          <p>Do banco ao gol decisivo: em breve você vai jogar o minigame interativo para descobrir se é Paredão, Xerifa, Maestra ou Artilheira.</p>
+          <div class="acoes-linha" style="justify-content: center;">
+            <a class="btn btn-primario" href="agendar.html">Agendar aula experimental</a>
+            <a class="btn btn-contorno" href="escolinha.html">Conhecer a escolinha</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="container">
+        <h2>Explore a Escola da Duda</h2>
+        <p>Treinos de futebol feminino pensados para evoluir técnica, confiança e jogo coletivo.</p>
+        <div class="grade-cards">
+          <article class="card">
+            <h3>A escolinha</h3>
+            <p>Conheça nossa metodologia, nossa história e os valores que guiam cada treino.</p>
+            <a class="btn btn-contorno" href="escolinha.html">Saiba mais</a>
+          </article>
+          <article class="card">
+            <h3>Agendar aula</h3>
+            <p>Marque sua aula experimental direto pelo WhatsApp em poucos segundos.</p>
+            <a class="btn btn-primario" href="agendar.html">Agendar agora</a>
+          </article>
+          <article class="card">
+            <h3>Outros Projetos</h3>
+            <p>Acompanhe ligas parceiras como a LFFSB, festivais e clínicas especiais.</p>
+            <a class="btn btn-contorno" href="projetos.html">Ver projetos</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <p>Escola da Duda • Futebol Feminino</p>
+    </div>
+  </footer>
+
+  <script>Duda.Header.montarHeader(document, 'index.html');</script>
+</body>
+</html>
