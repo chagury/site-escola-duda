@@ -36,14 +36,16 @@
   }
 
   function linkWhatsApp(numero, dados) {
-    var d = dados || {};
     var tel = normalizarTelefone(numero);
+    if (!dados) {
+      return 'https://wa.me/' + tel;
+    }
     var linhas = [
       'Olá! Quero agendar uma aula experimental na Escola da Duda.',
-      'Nome: ' + (d.nome || ''),
-      'Idade: ' + (d.idade || ''),
-      'Dia preferido: ' + (d.dia || ''),
-      'Horário: ' + (d.horario || '')
+      'Nome: ' + (dados.nome || ''),
+      'Idade: ' + (dados.idade || ''),
+      'Dia preferido: ' + (dados.dia || ''),
+      'Horário: ' + (dados.horario || '')
     ];
     return 'https://wa.me/' + tel + '?text=' + encodeURIComponent(linhas.join('\n'));
   }
@@ -374,6 +376,7 @@
 
   var api = {
     PAGINAS: PAGINAS,
+    normalizarTelefone: normalizarTelefone,
     linkWhatsApp: linkWhatsApp,
     montarHeader: montarHeader
   };

@@ -32,21 +32,11 @@
           </div>
           <div class="campo">
             <label for="dia">Dia preferido</label>
-            <select id="dia" name="dia" required>
-              <option value="Terça-feira">Terça-feira</option>
-              <option value="Quinta-feira">Quinta-feira</option>
-              <option value="Terça e Quinta">Terça e Quinta</option>
-              <option value="Sábado">Sábado</option>
-            </select>
+            <select id="dia" name="dia" required></select>
           </div>
           <div class="campo">
             <label for="horario">Horário</label>
-            <select id="horario" name="horario" required>
-              <option value="09:00">09:00 (Manhã)</option>
-              <option value="10:30">10:30 (Manhã)</option>
-              <option value="18:00">18:00 (Noite)</option>
-              <option value="19:00">19:00 (Noite)</option>
-            </select>
+            <select id="horario" name="horario" required></select>
           </div>
           <div>
             <button type="submit" class="btn btn-primario">Agendar pelo WhatsApp</button>
@@ -70,6 +60,24 @@
   <script>
     Duda.Header.montarHeader(document, 'agendar.html');
     (function () {
+      var escola = Duda.Conteudo.escola;
+      var selectDia = document.getElementById('dia');
+      var selectHorario = document.getElementById('horario');
+
+      (escola.diasDisponiveis || []).forEach(function (dia) {
+        var opt = document.createElement('option');
+        opt.value = dia;
+        opt.textContent = dia;
+        selectDia.appendChild(opt);
+      });
+
+      (escola.horariosDisponiveis || []).forEach(function (item) {
+        var opt = document.createElement('option');
+        opt.value = item.valor;
+        opt.textContent = item.rotulo;
+        selectHorario.appendChild(opt);
+      });
+
       var form = document.getElementById('form-agendar');
       var caixa = document.getElementById('resultado-whatsapp');
       var linkEl = document.getElementById('link-whatsapp-gerado');
@@ -79,11 +87,10 @@
         var dados = {
           nome: document.getElementById('nome').value.trim(),
           idade: document.getElementById('idade').value.trim(),
-          dia: document.getElementById('dia').value,
-          horario: document.getElementById('horario').value
+          dia: selectDia.value,
+          horario: selectHorario.value
         };
-        var numero = (Duda.Conteudo && Duda.Conteudo.escola && Duda.Conteudo.escola.whatsapp) || '5511999990000';
-        var url = Duda.Header.linkWhatsApp(numero, dados);
+        var url = Duda.Header.linkWhatsApp(escola.whatsapp, dados);
         linkEl.href = url;
         caixa.hidden = false;
         window.open(url, '_blank', 'noopener,noreferrer');

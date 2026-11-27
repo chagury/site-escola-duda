@@ -182,6 +182,10 @@ function criarDocFake() {
     addEventListener(evento, fn) {
       if (!docListeners.has(evento)) docListeners.set(evento, []);
       docListeners.get(evento).push(fn);
+    },
+    dispatchEvent(evt) {
+      const lista = docListeners.get(evt.type) || [];
+      for (const fn of lista) fn(evt);
     }
   };
   const header = criarElementoFake('header', doc);
@@ -245,12 +249,17 @@ describe('Duda.Conteudo e Duda.Header', () => {
     });
     assert.ok(urlComDdi.startsWith('https://wa.me/5511999998888?text='));
     assert.ok(!urlComDdi.startsWith('https://wa.me/5555'));
+
+    assert.equal(Header.linkWhatsApp('11999998888'), 'https://wa.me/5511999998888');
   });
 
-  it('Conteudo expõe dados da escola, Instagram oficial e projeto LFFSB', () => {
+  it('Conteudo expõe dados da escola, Instagram oficial, horários e projeto LFFSB', () => {
     const Conteudo = require('../js/conteudo.js');
     assert.equal(typeof Conteudo.escola.nome, 'string');
     assert.equal(Conteudo.escola.instagram, 'https://www.instagram.com/escoladaduda.futfeminino/');
+    assert.equal(Conteudo.escola.instagramHandle, '@escoladaduda.futfeminino');
+    assert.ok(Array.isArray(Conteudo.escola.diasDisponiveis) && Conteudo.escola.diasDisponiveis.length > 0);
+    assert.ok(Array.isArray(Conteudo.escola.horariosDisponiveis) && Conteudo.escola.horariosDisponiveis.length > 0);
     assert.ok(Array.isArray(Conteudo.escola.sobre) && Conteudo.escola.sobre.length > 0);
     assert.ok(Conteudo.projetos.some((p) => p.url === 'https://www.lffsb.com.br/'));
     assert.ok(Conteudo.redes.some((r) => r.url === 'https://www.instagram.com/escoladaduda.futfeminino/'));
@@ -281,5 +290,71 @@ describe('Duda.Conteudo e Duda.Header', () => {
 
     assert.equal(Tema.obterClasse(), 'maestra');
     assert.equal(doc.documentElement.dataset.classe, 'maestra');
+  });
+
+  it('menu-toggle alterna .nav-principal.aberto e aria-expanded', () => {
+    const Header = require('../js/core/header.js');
+    const doc = criarDocFake();
+    Header.montarHeader(doc, 'index.html');
+
+    const topo = doc.getElementById('topo');
+    const btnMenu = topo.querySelector('.menu-toggle');
+    const nav = topo.querySelector('.nav-principal');
+
+    assert.equal(nav.classList.contains('aberto'), false);
+    assert.equal(btnMenu.getAttribute('aria-expanded'), 'false');
+
+    btnMenu.click();
+    assert.equal(nav.classList.contains('aberto'), true);
+    assert.equal(btnMenu.getAttribute('aria-expanded'), 'true');
+
+    btnMenu.click();
+    assert.equal(nav.classList.contains('aberto'), false);
+    assert.equal(btnMenu.getAttribute('aria-expanded'), 'false');
+  });
+
+  it('dropdown abre no trigger e fecha em clique fora ou tecla Escape', () => {
+    const Header = require('../js/core/header.js');
+    const doc = criarDocFake();
+    Header.montarHeader(doc, 'index.html');
+
+    const topo = doc.getElementById('topo');
+    const dropdown = topo.querySelector('.classe-dropdown');
+    const trigger = topo.querySelector('.classe-trigger');
+    const elementoFora = doc.createElement('div');
+
+    assert.equal(dropdown.classList.contains('aberto'), false);
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+
+    trigger.click();
+    assert.equal(dropdown.classList.contains('aberto'), true);
+    assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+
+    doc.dispatchEvent({ type: 'click', target: elementoFora });
+    assert.equal(dropdown.classList.contains('aberto'), false);
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+
+    trigger.click();
+    assert.equal(dropdown.classList.contains('aberto'), true);
+    doc.dispatchEvent({ type: 'keydown', key: 'Escape' });
+    assert.equal(dropdown.classList.contains('aberto'), false);
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+  });
+
+  it('montarHeader inicia com a classe já salva no localStorage', () => {
+    const Tema = require('../js/core/tema.js');
+    const Header = require('../js/core/header.js');
+    Tema.salvarClasse('paredao');
+
+    const doc = criarDocFake();
+    Header.montarHeader(doc, 'index.html');
+
+    const topo = doc.getElementById('topo');
+    assert.equal(topo.querySelector('.classe-trigger-icone').textContent, '🧤');
+    assert.equal(topo.querySelector('.classe-trigger-nome').textContent, 'Paredão');
+
+    const opcaoParedao = topo.querySelector('[data-classe-opcao="paredao"]');
+    assert.equal(opcaoParedao.classList.contains('ativo'), true);
+    assert.equal(opcaoParedao.getAttribute('aria-current'), 'true');
   });
 });
