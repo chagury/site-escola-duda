@@ -1,4 +1,5 @@
 .superpowers/
+.stfolder/
 .DS_Store
 Thumbs.db
 *.log

@@ -490,7 +490,7 @@
           fonte: design.costas.nome.fonte,
           cor: design.costas.nome.cor,
           x: VIEWBOX_W / 2,
-          y: 108,
+          y: 124,
           tamanhoBase: 12,
           larguraMax: 140,
           espacamento: '2.5',

@@ -1,3 +1,17 @@
-Dê duplo clique em index.html.
-Funciona sem internet.
-Para editar textos, abra js/conteudo.js no Bloco de Notas.
+SITE DA ESCOLA DA DUDA — GUIA RÁPIDO
+====================================
+
+COMO ABRIR O SITE
+-----------------
+1. Dê um duplo clique no arquivo "index.html" para abrir no navegador (Chrome, Edge ou Firefox).
+2. O site funciona normalmente mesmo sem internet.
+3. Mantenha todas as pastas juntas ("assets", "css" e "js") no mesmo lugar do "index.html".
+
+COMO EDITAR TEXTOS, HORÁRIOS E CONTATOS
+---------------------------------------
+1. Abra a pasta "js" e clique com o botão direito no arquivo "conteudo.js".
+2. Escolha "Abrir com" -> "Bloco de Notas" (ou outro editor de texto simples).
+3. Altere os textos entre aspas (procure pelos comentários "// TODO dona:" para ver o que atualizar: WhatsApp, endereço, horários, e-mail e textos).
+4. Salve o arquivo e recarregue a página no navegador (F5).
+
+Nota: os links externos (WhatsApp e Instagram) precisam de internet quando forem clicados.
