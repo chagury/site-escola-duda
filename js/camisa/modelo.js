@@ -33,9 +33,10 @@
   ];
 
   var PALETAS = [
-    { nome: 'Noite Duda', corBase: '#141440', corDetalhe: '#e5b84b', corGola: '#f5f5fa' },
+    { nome: 'Verde Duda', corBase: '#1f4d33', corDetalhe: '#f3f8f4', corGola: '#6fd0c3' },
+    { nome: 'Teal LFFSB', corBase: '#2c838c', corDetalhe: '#f3f8f4', corGola: '#1f4d33' },
     { nome: 'Rua Preta & Ouro', corBase: '#16161d', corDetalhe: '#f2c94c', corGola: '#ffffff' },
-    { nome: 'Branco Clássico', corBase: '#f4f4f6', corDetalhe: '#141440', corGola: '#5a5af5' },
+    { nome: 'Branco Clássico', corBase: '#f4f8f5', corDetalhe: '#1f4d33', corGola: '#2c838c' },
     { nome: 'Paredão Esmeralda', corBase: '#0d2e28', corDetalhe: '#18a974', corGola: '#eefaf6' },
     { nome: 'Xerifa Bordô', corBase: '#30101c', corDetalhe: '#f0b95b', corGola: '#fbf2f4' },
     { nome: 'Artilheira Fogo', corBase: '#291810', corDetalhe: '#f26419', corGola: '#ffd166' }
@@ -44,12 +45,20 @@
   function padrao() {
     return {
       estampa: 'lisa',
-      corBase: '#141440',
-      corDetalhe: '#e5b84b',
-      corGola: '#f5f5fa',
+      corBase: '#1f4d33',
+      corDetalhe: '#f3f8f4',
+      corGola: '#6fd0c3',
       frente: {
+        // logo = "D" da Escola da Duda; logoLiga = escudo LFFSB. Pode usar um, os dois ou nenhum.
         logo: {
+          ativo: true,
           x: 68,
+          y: 26,
+          escala: 1
+        },
+        logoLiga: {
+          ativo: false,
+          x: 32,
           y: 26,
           escala: 1
         },
@@ -71,7 +80,7 @@
         numero: {
           valor: 10,
           fonte: 'Bebas Neue',
-          cor: '#e5b84b',
+          cor: '#6fd0c3',
           y: 58
         },
         posicao: 'Atacante'
@@ -106,6 +115,10 @@
     return valorPadrao;
   }
 
+  function normalizarBooleano(valor, valorPadrao) {
+    return typeof valor === 'boolean' ? valor : valorPadrao;
+  }
+
   function normalizarPercentual(valor, valorPadrao) {
     if (valor === undefined || valor === null || typeof valor === 'boolean') return valorPadrao;
     if (typeof valor === 'string' && valor.trim() === '') return valorPadrao;
@@ -138,6 +151,7 @@
 
     var frenteRaw = ehObjeto(obj.frente) ? obj.frente : {};
     var logoRaw = ehObjeto(frenteRaw.logo) ? frenteRaw.logo : {};
+    var logoLigaRaw = ehObjeto(frenteRaw.logoLiga) ? frenteRaw.logoLiga : {};
     var textoRaw = ehObjeto(frenteRaw.texto) ? frenteRaw.texto : {};
 
     var costasRaw = ehObjeto(obj.costas) ? obj.costas : {};
@@ -151,9 +165,16 @@
       corGola: normalizarCor(obj.corGola, base.corGola),
       frente: {
         logo: {
+          ativo: normalizarBooleano(logoRaw.ativo, base.frente.logo.ativo),
           x: normalizarPercentual(logoRaw.x, base.frente.logo.x),
           y: normalizarPercentual(logoRaw.y, base.frente.logo.y),
           escala: normalizarEscala(logoRaw.escala, base.frente.logo.escala)
+        },
+        logoLiga: {
+          ativo: normalizarBooleano(logoLigaRaw.ativo, base.frente.logoLiga.ativo),
+          x: normalizarPercentual(logoLigaRaw.x, base.frente.logoLiga.x),
+          y: normalizarPercentual(logoLigaRaw.y, base.frente.logoLiga.y),
+          escala: normalizarEscala(logoLigaRaw.escala, base.frente.logoLiga.escala)
         },
         texto: {
           valor: normalizarTexto(textoRaw.valor, base.frente.texto.valor),

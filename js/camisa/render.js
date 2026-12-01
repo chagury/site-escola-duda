@@ -19,6 +19,20 @@
     return {};
   }
 
+  function obterLogosBase64() {
+    if (root.Duda && root.Duda.LogosBase64) return root.Duda.LogosBase64;
+    if (typeof require === 'function') {
+      try {
+        return require('./logos-base64.js');
+      } catch (_err) {
+        return {};
+      }
+    }
+    return {};
+  }
+
+  var contadorMarcas = 0;
+
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var VIEWBOX_W = 400;
   var VIEWBOX_H = 460;
@@ -275,14 +289,18 @@
     }));
   }
 
-  function criarEscudoLogo(doc, design) {
-    var logo = design.frente.logo;
-    var pos = percentualParaSvg(logo.x, logo.y);
-    var escalaFinal = Math.round(logo.escala * 0.72 * 1000) / 1000;
+  // Marcas na frente da camisa: "D" da Escola da Duda (recolorido na cor de detalhe
+  // via máscara) e o escudo da LFFSB (colorido original). Imagens embutidas em base64
+  // para funcionar em file:// e na exportação PNG.
+  function criarMarca(doc, design, chave) {
+    var cfg = design.frente[chave];
+    var pos = percentualParaSvg(cfg.x, cfg.y);
+    var escalaFinal = Math.round(cfg.escala * 0.72 * 1000) / 1000;
+    var logos = obterLogosBase64();
 
     var g = criarNo(doc, 'g', {
-      'data-arrastavel': 'logo',
-      'data-camisa-parte': 'logo',
+      'data-arrastavel': chave,
+      'data-camisa-parte': chave,
       transform: 'translate(' + pos.x.toFixed(1) + ' ' + pos.y.toFixed(1) + ') scale(' + escalaFinal + ')',
       color: design.corDetalhe,
       cursor: 'grab'
@@ -297,62 +315,71 @@
       fill: 'transparent'
     }));
 
-    var fundoEscudo = corEscura(design.corDetalhe)
-      ? 'rgba(255, 255, 255, 0.88)'
-      : 'rgba(10, 12, 24, 0.76)';
+    if (chave === 'logo') {
+      var d = logos.dudaD;
+      var alt = 60;
+      var larg = d ? Math.round((d.largura / d.altura) * alt * 10) / 10 : 54;
+      if (d) {
+        contadorMarcas += 1;
+        var idMascara = 'duda-d-mascara-' + contadorMarcas;
+        var defs = criarNo(doc, 'defs', {});
+        var mascara = criarNo(doc, 'mask', {
+          id: idMascara,
+          maskUnits: 'userSpaceOnUse',
+          x: -larg / 2,
+          y: -alt / 2,
+          width: larg,
+          height: alt
+        });
+        mascara.appendChild(criarNo(doc, 'image', {
+          href: d.src,
+          x: -larg / 2,
+          y: -alt / 2,
+          width: larg,
+          height: alt,
+          preserveAspectRatio: 'xMidYMid meet'
+        }));
+        defs.appendChild(mascara);
+        g.appendChild(defs);
+        g.appendChild(criarNo(doc, 'rect', {
+          x: -larg / 2,
+          y: -alt / 2,
+          width: larg,
+          height: alt,
+          fill: 'currentColor',
+          mask: 'url(#' + idMascara + ')'
+        }));
+      } else {
+        g.appendChild(criarNo(doc, 'text', {
+          x: 0,
+          y: 20,
+          'text-anchor': 'middle',
+          'font-size': '56',
+          'font-weight': '700',
+          fill: 'currentColor'
+        })).textContent = 'D';
+      }
+    } else {
+      var l = logos.lffsb;
+      if (l) {
+        g.appendChild(criarNo(doc, 'image', {
+          href: l.src,
+          x: -31,
+          y: -31,
+          width: 62,
+          height: 62,
+          preserveAspectRatio: 'xMidYMid meet'
+        }));
+      } else {
+        g.appendChild(criarNo(doc, 'circle', { cx: 0, cy: 0, r: 30, fill: '#ffffff', stroke: '#2c838c', 'stroke-width': 4 }));
+      }
+    }
 
-    var escudoInterno = criarNo(doc, 'g', {
-      transform: 'translate(-32 -32)'
-    });
-
-    // Base do escudo para contraste em qualquer estampa
-    escudoInterno.appendChild(criarNo(doc, 'path', {
-      d: 'M32 4L54 12V30C54 44.5 44.4 55.3 32 60C19.6 55.3 10 44.5 10 30V12L32 4Z',
-      fill: fundoEscudo
-    }));
-    // Escudo oficial da Escola da Duda (assets/logo.svg embutido para compatibilidade file://)
-    escudoInterno.appendChild(criarNo(doc, 'path', {
-      d: 'M32 4L54 12V30C54 44.5 44.4 55.3 32 60C19.6 55.3 10 44.5 10 30V12L32 4Z',
-      stroke: 'currentColor',
-      'stroke-width': '2.5',
-      fill: 'currentColor',
-      'fill-opacity': '0.12'
-    }));
-    escudoInterno.appendChild(criarNo(doc, 'path', {
-      d: 'M32 9L49 15.2V30C49 41.6 41.5 50.3 32 54.4C22.5 50.3 15 41.6 15 30V15.2L32 9Z',
-      stroke: 'currentColor',
-      'stroke-width': '1.5',
-      fill: 'none'
-    }));
-    escudoInterno.appendChild(criarNo(doc, 'circle', {
-      cx: '32',
-      cy: '30',
-      r: '10.5',
-      stroke: 'currentColor',
-      'stroke-width': '2',
-      fill: 'none'
-    }));
-    escudoInterno.appendChild(criarNo(doc, 'polygon', {
-      points: '32,22.5 36.2,26.8 34.6,32.5 29.4,32.5 27.8,26.8',
-      fill: 'currentColor'
-    }));
-    escudoInterno.appendChild(criarNo(doc, 'path', {
-      d: 'M32 19.5V22.5M42 27L36.2 26.8M38.5 38.5L34.6 32.5M25.5 38.5L29.4 32.5M22 27L27.8 26.8',
-      stroke: 'currentColor',
-      'stroke-width': '1.5',
-      fill: 'none'
-    }));
-    escudoInterno.appendChild(criarNo(doc, 'path', {
-      d: 'M24 14L26.5 11.5L29.5 13.5L32 10L34.5 13.5L37.5 11.5L40 14',
-      stroke: 'currentColor',
-      'stroke-width': '1.8',
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round',
-      fill: 'none'
-    }));
-
-    g.appendChild(escudoInterno);
     return g;
+  }
+
+  function criarEscudoLogo(doc, design) {
+    return criarMarca(doc, design, 'logo');
   }
 
   function criarTextoSvg(doc, opts) {
@@ -463,7 +490,12 @@
         }));
       }
 
-      corpoClip.appendChild(criarEscudoLogo(doc, design));
+      if (design.frente.logoLiga && design.frente.logoLiga.ativo) {
+        corpoClip.appendChild(criarMarca(doc, design, 'logoLiga'));
+      }
+      if (!design.frente.logo || design.frente.logo.ativo !== false) {
+        corpoClip.appendChild(criarMarca(doc, design, 'logo'));
+      }
 
       // Etiqueta street discreta na barra inferior
       corpoClip.appendChild(criarNo(doc, 'rect', {

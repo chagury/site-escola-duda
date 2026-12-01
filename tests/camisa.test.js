@@ -2,6 +2,8 @@
 
 const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
 function criarStorageStub() {
   const mapa = new Map();
@@ -425,5 +427,192 @@ describe('Duda.CamisaRender', () => {
       assert.ok(svgCapturado.includes(fonte), `SVG exportado deve embutir @font-face de ${fonte}`);
       assert.ok(svgCapturado.includes('data:font/woff2;base64,'));
     }
+  });
+});
+
+describe('Duda.Camisa — logos Duda e LFFSB', () => {
+  it('normaliza logoLiga e flags ativo, com Duda ligado e LFFSB desligado por padrão', () => {
+    const Camisa = require('../js/camisa/modelo.js');
+    const base = Camisa.padrao();
+    assert.equal(base.frente.logo.ativo, true);
+    assert.equal(base.frente.logoLiga.ativo, false);
+
+    const n = Camisa.normalizar({ frente: { logo: { ativo: 'sim' }, logoLiga: { ativo: true, x: 150, escala: 9 } } });
+    assert.equal(n.frente.logo.ativo, true);
+    assert.equal(n.frente.logoLiga.ativo, true);
+    assert.equal(n.frente.logoLiga.x, 100);
+    assert.ok(n.frente.logoLiga.escala <= Camisa.ESCALA_MAX);
+  });
+
+  it('renderiza um, os dois ou nenhum logo conforme as flags', () => {
+    const Camisa = require('../js/camisa/modelo.js');
+    const Render = require('../js/camisa/render.js');
+    const doc = criarDocSvgFake();
+    const casos = [
+      [true, false], [false, true], [true, true], [false, false]
+    ];
+    for (const [duda, liga] of casos) {
+      const svg = doc.createElement('svg');
+      svg.ownerDocument = doc;
+      Render.renderizar(svg, Camisa.normalizar({ frente: { logo: { ativo: duda }, logoLiga: { ativo: liga } } }), 'frente');
+      assert.equal(Boolean(svg.querySelector('[data-arrastavel="logo"]')), duda);
+      assert.equal(Boolean(svg.querySelector('[data-arrastavel="logoLiga"]')), liga);
+    }
+  });
+});
+
+function montarDocCamisaUI() {
+  const doc = criarDocSvgFake();
+  const ids = new Map();
+  const body = criarElementoSvgFake('body', doc);
+  body.ownerDocument = doc;
+  doc.body = body;
+
+  function prepararNo(el) {
+    el.ownerDocument = doc;
+    el.scrollTop = 0;
+    const origClassList = el.classList;
+    el.classList = {
+      add: origClassList.add,
+      remove: origClassList.remove,
+      contains: origClassList.contains,
+      toggle(c, force) {
+        const ativo = force === undefined ? !origClassList.contains(c) : Boolean(force);
+        if (ativo) origClassList.add(c);
+        else origClassList.remove(c);
+        return ativo;
+      }
+    };
+    const mapaListeners = new Map();
+    el.addEventListener = (tipo, fn) => {
+      if (!mapaListeners.has(tipo)) mapaListeners.set(tipo, []);
+      mapaListeners.get(tipo).push(fn);
+    };
+    el.click = () => {
+      for (const fn of mapaListeners.get('click') || []) fn({ type: 'click', target: el });
+    };
+    const origSetAttr = el.setAttribute;
+    el.setAttribute = (k, v) => {
+      origSetAttr(k, v);
+      if (k === 'id') {
+        el.id = String(v);
+        ids.set(el.id, el);
+      }
+      if (k.startsWith('data-')) {
+        const prop = k.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+        el.dataset[prop] = String(v);
+      }
+    };
+    const origAppend = el.appendChild;
+    el.appendChild = (filho) => {
+      origAppend(filho);
+      if (filho.id) ids.set(filho.id, filho);
+      return filho;
+    };
+    return el;
+  }
+
+  prepararNo(body);
+  const origCreate = doc.createElement;
+  const origCreateNS = doc.createElementNS;
+  doc.createElement = (tag) => prepararNo(origCreate(tag));
+  doc.createElementNS = (ns, tag) => prepararNo(origCreateNS(ns, tag));
+  doc.getElementById = (id) => ids.get(id) || null;
+  doc.querySelectorAll = (sel) => body.querySelectorAll(sel);
+  doc.querySelector = (sel) => body.querySelector(sel);
+
+  const visor = doc.createElement('div');
+  visor.className = 'camisa-visor';
+  const visorInner = doc.createElement('div');
+  visorInner.setAttribute('id', 'camisa-visor-inner');
+  const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('id', 'camisa-svg');
+  visorInner.appendChild(svg);
+  visor.appendChild(visorInner);
+  body.appendChild(visor);
+
+  for (const id of ['btn-zoom-mais', 'btn-zoom-menos', 'btn-zoom-reset']) {
+    const b = doc.createElement('button');
+    b.setAttribute('id', id);
+    body.appendChild(b);
+  }
+  const zoomTexto = doc.createElement('span');
+  zoomTexto.setAttribute('id', 'camisa-zoom-texto');
+  body.appendChild(zoomTexto);
+
+  const abas = doc.createElement('div');
+  abas.className = 'camisa-abas';
+  const abaCorpo = doc.createElement('div');
+  abaCorpo.className = 'camisa-aba-corpo';
+  for (const nome of ['design', 'cores', 'texto', 'logo']) {
+    const btn = doc.createElement('button');
+    btn.setAttribute('data-aba-alvo', nome);
+    abas.appendChild(btn);
+    const painel = doc.createElement('div');
+    painel.setAttribute('data-aba-painel', nome);
+    abaCorpo.appendChild(painel);
+  }
+  body.appendChild(abas);
+  body.appendChild(abaCorpo);
+
+  return { doc, visorInner, zoomTexto, abaCorpo, abas };
+}
+
+describe('Duda.CamisaUI — zoom fixo e painel com scroll interno', () => {
+  it('zoom (+, -, 1:1) escala #camisa-visor-inner via transform sem alterar width do container', () => {
+    const CamisaUI = require('../js/camisa/ui.js');
+    const { doc, visorInner, zoomTexto } = montarDocCamisaUI();
+
+    CamisaUI.iniciar(doc);
+    assert.equal(visorInner.style.width, undefined);
+    assert.equal(visorInner.style.transform, 'scale(1)');
+    assert.equal(zoomTexto.textContent, '100%');
+
+    doc.getElementById('btn-zoom-mais').click();
+    assert.equal(visorInner.style.width, undefined);
+    assert.equal(visorInner.style.transform, 'scale(1.2)');
+    assert.equal(zoomTexto.textContent, '120%');
+
+    doc.getElementById('btn-zoom-menos').click();
+    doc.getElementById('btn-zoom-menos').click();
+    assert.equal(visorInner.style.width, undefined);
+    assert.equal(visorInner.style.transform, 'scale(0.8)');
+    assert.equal(zoomTexto.textContent, '80%');
+
+    doc.getElementById('btn-zoom-reset').click();
+    assert.equal(visorInner.style.width, undefined);
+    assert.equal(visorInner.style.transform, 'scale(1)');
+    assert.equal(zoomTexto.textContent, '100%');
+  });
+
+  it('trocar de aba reseta scrollTop do .camisa-aba-corpo para o topo', () => {
+    const CamisaUI = require('../js/camisa/ui.js');
+    const { doc, abaCorpo } = montarDocCamisaUI();
+
+    CamisaUI.iniciar(doc);
+    const btnTexto = doc.querySelector('[data-aba-alvo="texto"]');
+    const btnCores = doc.querySelector('[data-aba-alvo="cores"]');
+
+    btnTexto.click();
+    abaCorpo.scrollTop = 240;
+    btnCores.click();
+    assert.equal(abaCorpo.scrollTop, 0);
+  });
+
+  it('CSS mantém palco e painel com altura fixa igual e scroll interno no corpo das abas', () => {
+    const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'camisa.css'), 'utf8');
+
+    const blocoVisor = (css.match(/\.camisa-visor\s*\{[^}]*\}/) || [''])[0];
+    assert.match(blocoVisor, /overflow:\s*hidden/);
+    assert.doesNotMatch(blocoVisor, /overflow:\s*auto/);
+
+    const blocoAbaCorpo = (css.match(/\.camisa-aba-corpo\s*\{[^}]*\}/) || [''])[0];
+    assert.match(blocoAbaCorpo, /overflow-y:\s*auto/);
+
+    assert.match(css, /--camisa-palco-altura:/);
+    const blocoPalco = (css.match(/\.camisa-palco\s*\{[^}]*\}/) || [''])[0];
+    const blocoPainelCol = (css.match(/\.camisa-painel-coluna\s*\{[^}]*\}/) || [''])[0];
+    assert.match(blocoPalco, /height:\s*var\(--camisa-palco-altura\)/);
+    assert.match(blocoPainelCol, /height:\s*var\(--camisa-palco-altura\)/);
   });
 });

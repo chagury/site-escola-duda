@@ -22,7 +22,7 @@
         <div class="camisa-cabecalho">
           <div>
             <h1>Minha Camisa</h1>
-            <p>Edição street para usar no dia a dia: escolha estampa, cores, fontes, nome, posição e arraste o escudo.</p>
+            <p>Edição street para usar no dia a dia: escolha estampa, cores, fontes, nome, posição e arraste os logos.</p>
           </div>
           <div class="camisa-lado-switch" role="group" aria-label="Lado da camisa">
             <button id="btn-lado-frente" type="button" class="camisa-lado-btn ativo" aria-pressed="true">Frente</button>
@@ -59,7 +59,7 @@
                 <button type="button" class="camisa-aba-btn ativo" role="tab" aria-selected="true" data-aba-alvo="design">Design</button>
                 <button type="button" class="camisa-aba-btn" role="tab" aria-selected="false" data-aba-alvo="cores">Cores</button>
                 <button type="button" class="camisa-aba-btn" role="tab" aria-selected="false" data-aba-alvo="texto">Texto</button>
-                <button type="button" class="camisa-aba-btn" role="tab" aria-selected="false" data-aba-alvo="logo">Logo</button>
+                <button type="button" class="camisa-aba-btn" role="tab" aria-selected="false" data-aba-alvo="logo">Logos</button>
               </div>
 
               <div class="camisa-aba-corpo">
@@ -189,13 +189,36 @@
                 </div>
 
                 <div role="tabpanel" data-aba-painel="logo" hidden>
-                  <h2 class="camisa-painel-titulo">Escudo da Escola</h2>
+                  <h2 class="camisa-painel-titulo">Logos na camisa</h2>
                   <div class="camisa-campos">
-                    <p>Arraste o escudo diretamente sobre a frente da camisa (com mouse ou dedo) ou ajuste pelos controles abaixo.</p>
+                    <p>Use o D da Duda, o escudo da LFFSB ou os dois. Arraste cada logo direto na frente da camisa ou ajuste pelos controles abaixo.</p>
+
+                    <div class="marcas-escolha" role="group" aria-label="Logos visíveis">
+                      <label class="marca-opcao">
+                        <input id="marca-duda-ativa" type="checkbox">
+                        <span class="marca-opcao-visual">
+                          <span class="marca-opcao-img marca-opcao-img--duda"><img src="assets/logos/duda-d.png" alt=""></span>
+                          <span>D da Duda</span>
+                        </span>
+                      </label>
+                      <label class="marca-opcao">
+                        <input id="marca-liga-ativa" type="checkbox">
+                        <span class="marca-opcao-visual">
+                          <span class="marca-opcao-img"><img src="assets/logos/lffsb.png" alt=""></span>
+                          <span>Escudo LFFSB</span>
+                        </span>
+                      </label>
+                    </div>
+
+                    <div class="marca-alvo" role="radiogroup" aria-label="Logo que os controles ajustam">
+                      <span class="camisa-painel-titulo">Ajustando:</span>
+                      <button type="button" class="logo-preset-btn" role="radio" data-marca-alvo="logo">D da Duda</button>
+                      <button type="button" class="logo-preset-btn" role="radio" data-marca-alvo="logoLiga">LFFSB</button>
+                    </div>
 
                     <div class="campo-range">
                       <div class="campo-range-topo">
-                        <label for="logo-escala">Tamanho do escudo</label>
+                        <label for="logo-escala">Tamanho do logo</label>
                         <span id="leitura-logo-escala" class="campo-range-valor">100%</span>
                       </div>
                       <input id="logo-escala" type="range" min="0.5" max="2" step="0.05">
@@ -248,9 +271,9 @@
                 <span>Restaurar padrão</span>
               </button>
             </div>
-
-            <p id="camisa-status" class="camisa-status" aria-live="polite"></p>
           </div>
+
+          <p id="camisa-status" class="camisa-status" aria-live="polite"></p>
         </div>
       </div>
     </section>
@@ -258,11 +281,17 @@
 
   <footer class="rodape">
     <div class="container">
-      <p>Escola da Duda • Futebol Feminino</p>
+      <div class="rodape-marcas">
+        <img src="assets/logos/duda.png" alt="Escola da Duda" width="90" height="50">
+        <span class="rodape-sep" aria-hidden="true"></span>
+        <a href="https://www.lffsb.com.br/" target="_blank" rel="noopener"><img src="assets/logos/lffsb.png" alt="LFFSB — Liga de Futebol Feminino Sul Brasileira" width="56" height="56"></a>
+      </div>
+      <p>Escola da Duda • Futebol Feminino • Uma iniciativa LFFSB</p>
     </div>
   </footer>
 
   <script src="js/camisa/fontes-base64.js"></script>
+  <script src="js/camisa/logos-base64.js"></script>
   <script src="js/camisa/modelo.js"></script>
   <script src="js/camisa/render.js"></script>
   <script src="js/camisa/ui.js"></script>

@@ -91,11 +91,22 @@
     var rangeLogoX = d.getElementById('logo-x');
     var rangeLogoY = d.getElementById('logo-y');
     var botoesPosicaoLogo = d.querySelectorAll('[data-logo-preset]');
+    var checkMarcaDuda = d.getElementById('marca-duda-ativa');
+    var checkMarcaLiga = d.getElementById('marca-liga-ativa');
+    var botoesMarcaAlvo = d.querySelectorAll('[data-marca-alvo]');
+    // Qual logo os controles de tamanho/posição ajustam: 'logo' (Duda) ou 'logoLiga' (LFFSB)
+    var marcaAlvo = 'logo';
+
+    function marcaAtual() {
+      return design.frente[marcaAlvo];
+    }
 
     var botoesAba = d.querySelectorAll('[data-aba-alvo]');
     var paineisAba = d.querySelectorAll('[data-aba-painel]');
+    var abaCorpo = typeof d.querySelector === 'function' ? d.querySelector('.camisa-aba-corpo') : null;
 
     var design = Modelo.carregar();
+    if (!design.frente.logo.ativo && design.frente.logoLiga.ativo) marcaAlvo = 'logoLiga';
     var lado = 'frente';
     var zoom = 1;
     var miniaturas = [];
@@ -207,7 +218,7 @@
           corBase: design.corBase,
           corDetalhe: design.corDetalhe,
           corGola: design.corGola,
-          frente: { texto: { valor: '' }, logo: { x: 68, y: 26, escala: 0.9 } }
+          frente: { texto: { valor: '' }, logo: { ativo: design.frente.logo.ativo, x: 68, y: 26, escala: 0.9 }, logoLiga: { ativo: design.frente.logoLiga.ativo, x: 32, y: 26, escala: 0.9 } }
         });
         Render.renderizar(item.svg, modeloThumb, 'frente');
       }
@@ -215,7 +226,7 @@
 
     function atualizarZoomUI() {
       if (visorInner) {
-        visorInner.style.width = Math.round(zoom * 100) + '%';
+        visorInner.style.transform = 'scale(' + zoom + ')';
       }
       if (zoomTextoEl) {
         zoomTextoEl.textContent = Math.round(zoom * 100) + '%';
@@ -244,7 +255,7 @@
       }
       if (dicaPalcoEl) {
         dicaPalcoEl.textContent = lado === 'frente'
-          ? 'Dica: arraste o escudo ou o texto na camisa (mouse ou toque).'
+          ? 'Dica: arraste os logos ou o texto na camisa (mouse ou toque).'
           : 'Visualizando as costas: ajuste nome, número e posição no painel.';
       }
     }
@@ -284,10 +295,21 @@
         inputCostasPosicao.value = design.costas.posicao;
       }
 
-      if (rangeLogoEscala) rangeLogoEscala.value = String(design.frente.logo.escala);
-      if (leituraLogoEscala) leituraLogoEscala.textContent = Math.round(design.frente.logo.escala * 100) + '%';
-      if (rangeLogoX) rangeLogoX.value = String(Math.round(design.frente.logo.x));
-      if (rangeLogoY) rangeLogoY.value = String(Math.round(design.frente.logo.y));
+      if (checkMarcaDuda) checkMarcaDuda.checked = design.frente.logo.ativo;
+      if (checkMarcaLiga) checkMarcaLiga.checked = design.frente.logoLiga.ativo;
+      for (var mb = 0; mb < botoesMarcaAlvo.length; mb += 1) {
+        var alvoBtn = botoesMarcaAlvo[mb];
+        var chaveBtn = alvoBtn.dataset.marcaAlvo;
+        var sel = chaveBtn === marcaAlvo;
+        alvoBtn.classList.toggle('ativo', sel);
+        alvoBtn.setAttribute('aria-checked', sel ? 'true' : 'false');
+        alvoBtn.disabled = !design.frente[chaveBtn].ativo;
+      }
+      var marca = marcaAtual();
+      if (rangeLogoEscala) rangeLogoEscala.value = String(marca.escala);
+      if (leituraLogoEscala) leituraLogoEscala.textContent = Math.round(marca.escala * 100) + '%';
+      if (rangeLogoX) rangeLogoX.value = String(Math.round(marca.x));
+      if (rangeLogoY) rangeLogoY.value = String(Math.round(marca.y));
     }
 
     function aplicarAlteracao(atualizarThumbs) {
@@ -317,6 +339,9 @@
         var painel = paineisAba[j];
         var visivel = painel.dataset.abaPainel === nomeAba;
         painel.hidden = !visivel;
+      }
+      if (abaCorpo) {
+        abaCorpo.scrollTop = 0;
       }
       if (nomeAba === 'logo') {
         definirLado('frente');
@@ -454,21 +479,21 @@
     if (rangeLogoEscala) {
       rangeLogoEscala.addEventListener('input', function () {
         definirLado('frente');
-        design.frente.logo.escala = Number(rangeLogoEscala.value);
+        marcaAtual().escala = Number(rangeLogoEscala.value);
         aplicarAlteracao(false);
       });
     }
     if (rangeLogoX) {
       rangeLogoX.addEventListener('input', function () {
         definirLado('frente');
-        design.frente.logo.x = Number(rangeLogoX.value);
+        marcaAtual().x = Number(rangeLogoX.value);
         aplicarAlteracao(false);
       });
     }
     if (rangeLogoY) {
       rangeLogoY.addEventListener('input', function () {
         definirLado('frente');
-        design.frente.logo.y = Number(rangeLogoY.value);
+        marcaAtual().y = Number(rangeLogoY.value);
         aplicarAlteracao(false);
       });
     }
@@ -477,15 +502,44 @@
       (function (btn) {
         btn.addEventListener('click', function () {
           definirLado('frente');
-          design.frente.logo.x = Number(btn.dataset.logoX);
-          design.frente.logo.y = Number(btn.dataset.logoY);
+          marcaAtual().x = Number(btn.dataset.logoX);
+          marcaAtual().y = Number(btn.dataset.logoY);
           aplicarAlteracao(false);
-          anunciar('Posição do escudo ajustada.');
+          anunciar('Posição do logo ajustada.');
         });
       })(botoesPosicaoLogo[p]);
     }
 
-    // Arrastar escudo ou texto frontal via Pointer Events (mouse + toque)
+    function alternarMarca(chave, ativo) {
+      definirLado('frente');
+      design.frente[chave].ativo = ativo;
+      if (ativo) {
+        marcaAlvo = chave;
+      } else if (marcaAlvo === chave) {
+        var outra = chave === 'logo' ? 'logoLiga' : 'logo';
+        if (design.frente[outra].ativo) marcaAlvo = outra;
+      }
+      aplicarAlteracao(false);
+      anunciar((chave === 'logo' ? 'D da Duda' : 'Escudo LFFSB') + (ativo ? ' adicionado.' : ' removido.'));
+    }
+
+    if (checkMarcaDuda) {
+      checkMarcaDuda.addEventListener('change', function () { alternarMarca('logo', checkMarcaDuda.checked); });
+    }
+    if (checkMarcaLiga) {
+      checkMarcaLiga.addEventListener('change', function () { alternarMarca('logoLiga', checkMarcaLiga.checked); });
+    }
+    for (var ma = 0; ma < botoesMarcaAlvo.length; ma += 1) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          marcaAlvo = btn.dataset.marcaAlvo;
+          definirLado('frente');
+          aplicarAlteracao(false);
+        });
+      })(botoesMarcaAlvo[ma]);
+    }
+
+    // Arrastar logos ou texto frontal via Pointer Events (mouse + toque)
     var arrasto = null;
 
     function eventoParaPercentual(evt) {
@@ -507,7 +561,8 @@
 
       var tipo = alvo.getAttribute('data-arrastavel');
       var ponto = eventoParaPercentual(evt);
-      var origem = tipo === 'texto' ? design.frente.texto : design.frente.logo;
+      if (tipo === 'logo' || tipo === 'logoLiga') marcaAlvo = tipo;
+      var origem = tipo === 'texto' ? design.frente.texto : design.frente[tipo];
 
       arrasto = {
         pointerId: evt.pointerId,
@@ -537,8 +592,8 @@
         design.frente.texto.x = Math.round(novoX * 10) / 10;
         design.frente.texto.y = Math.round(novoY * 10) / 10;
       } else {
-        design.frente.logo.x = Math.round(novoX * 10) / 10;
-        design.frente.logo.y = Math.round(novoY * 10) / 10;
+        design.frente[arrasto.tipo].x = Math.round(novoX * 10) / 10;
+        design.frente[arrasto.tipo].y = Math.round(novoY * 10) / 10;
       }
 
       aplicarAlteracao(false);
@@ -556,7 +611,7 @@
           // Ignora caso já tenha sido liberado
         }
       }
-      anunciar(tipoFinal === 'texto' ? 'Texto reposicionado e salvo.' : 'Escudo reposicionado e salvo.');
+      anunciar(tipoFinal === 'texto' ? 'Texto reposicionado e salvo.' : 'Logo reposicionado e salvo.');
     }
 
     svgEl.addEventListener('pointerup', finalizarArrasto);
