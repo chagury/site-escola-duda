@@ -120,7 +120,8 @@ describe('Duda.Cenas', () => {
     assert.equal(empate.id, 'xerifa');
     assert.equal(empate.nome, 'Xerifa');
     assert.equal(empate.posicao, 'Zagueira');
-    assert.ok(empate.icone && empate.descricao);
+    assert.equal(empate.icone, undefined);
+    assert.ok(empate.descricao);
 
     const vazio = Cenas.calcularResultado([]);
     assert.equal(vazio.id, 'artilheira');

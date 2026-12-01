@@ -222,7 +222,6 @@
       id: id,
       nome: id,
       posicao: '',
-      icone: '⚽',
       descricao: ''
     };
   }

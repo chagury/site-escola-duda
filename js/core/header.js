@@ -114,43 +114,15 @@
   }
 
   function criarLogoSvg(doc) {
-    var svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 64 64');
-    svg.setAttribute('width', '36');
-    svg.setAttribute('height', '36');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('aria-hidden', 'true');
-
-    var escudo = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
-    escudo.setAttribute('d', 'M32 4L54 12V30C54 44.5 44.4 55.3 32 60C19.6 55.3 10 44.5 10 30V12L32 4Z');
-    escudo.setAttribute('stroke', 'currentColor');
-    escudo.setAttribute('stroke-width', '2.5');
-    escudo.setAttribute('fill', 'currentColor');
-    escudo.setAttribute('fill-opacity', '0.1');
-
-    var bola = doc.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    bola.setAttribute('cx', '32');
-    bola.setAttribute('cy', '31');
-    bola.setAttribute('r', '10.5');
-    bola.setAttribute('stroke', 'currentColor');
-    bola.setAttribute('stroke-width', '2');
-
-    var pent = doc.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-    pent.setAttribute('points', '32,23.5 36.2,27.8 34.6,33.5 29.4,33.5 27.8,27.8');
-    pent.setAttribute('fill', 'currentColor');
-
-    var coroa = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
-    coroa.setAttribute('d', 'M24 14L26.5 11.5L29.5 13.5L32 10L34.5 13.5L37.5 11.5L40 14');
-    coroa.setAttribute('stroke', 'currentColor');
-    coroa.setAttribute('stroke-width', '1.8');
-    coroa.setAttribute('stroke-linecap', 'round');
-    coroa.setAttribute('stroke-linejoin', 'round');
-
-    svg.appendChild(escudo);
-    svg.appendChild(bola);
-    svg.appendChild(pent);
-    svg.appendChild(coroa);
-    return svg;
+    // Logo oficial da Escola da Duda (PNG extraído de lffsb.com.br, em assets/logos/)
+    var img = doc.createElement('img');
+    img.className = 'topo-logo-img';
+    img.setAttribute('src', 'assets/logos/duda.png');
+    img.setAttribute('alt', '');
+    img.setAttribute('width', '108');
+    img.setAttribute('height', '60');
+    img.setAttribute('decoding', 'async');
+    return img;
   }
 
   function obterClasseInfo(Tema, id) {
@@ -214,6 +186,7 @@
     logo.setAttribute('href', 'index.html');
     logo.appendChild(criarLogoSvg(d));
     var logoTexto = d.createElement('span');
+    logoTexto.className = 'sr-only';
     logoTexto.textContent = escola.nome || 'Escola da Duda';
     logo.appendChild(logoTexto);
 
@@ -229,8 +202,6 @@
     trigger.setAttribute('aria-haspopup', 'true');
     trigger.setAttribute('aria-expanded', 'false');
 
-    var iconeSpan = d.createElement('span');
-    iconeSpan.className = 'classe-trigger-icone';
     var nomeSpan = d.createElement('span');
     nomeSpan.className = 'classe-trigger-nome';
     var setaSpan = d.createElement('span');
@@ -238,7 +209,6 @@
     setaSpan.setAttribute('aria-hidden', 'true');
     setaSpan.textContent = '▾';
 
-    trigger.appendChild(iconeSpan);
     trigger.appendChild(nomeSpan);
     trigger.appendChild(setaSpan);
 
@@ -251,7 +221,6 @@
     function atualizarTrigger() {
       var idAtual = Tema.obterClasse();
       var info = obterClasseInfo(Tema, idAtual);
-      iconeSpan.textContent = info ? info.icone : '⚽';
       nomeSpan.textContent = info ? info.nome : 'Classe';
       for (var j = 0; j < botoesClasse.length; j += 1) {
         var b = botoesClasse[j];
@@ -279,15 +248,10 @@
         item.setAttribute('role', 'menuitem');
         item.dataset.classeOpcao = classe.id;
 
-        var itemIcone = d.createElement('span');
-        itemIcone.className = 'classe-opcao-icone';
-        itemIcone.textContent = classe.icone;
-
         var itemTexto = d.createElement('span');
         itemTexto.className = 'classe-opcao-texto';
         itemTexto.textContent = classe.nome + ' (' + classe.posicao + ')';
 
-        item.appendChild(itemIcone);
         item.appendChild(itemTexto);
 
         item.addEventListener('click', function () {
@@ -372,6 +336,24 @@
 
     topo.appendChild(barra);
     topo.appendChild(nav);
+
+    if (typeof Tema.sincronizarLinks === 'function') {
+      Tema.sincronizarLinks(d);
+    }
+
+    if (typeof root.addEventListener === 'function' && !d._dudaTemaSyncBound) {
+      d._dudaTemaSyncBound = true;
+      var ressincronizar = function () {
+        Tema.aplicarTema(d);
+        atualizarTrigger();
+      };
+      root.addEventListener('pageshow', ressincronizar);
+      root.addEventListener('storage', function (evt) {
+        if (!evt || !evt.key || evt.key === 'duda.classe') {
+          ressincronizar();
+        }
+      });
+    }
   }
 
   var api = {

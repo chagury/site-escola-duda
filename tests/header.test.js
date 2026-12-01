@@ -350,11 +350,55 @@ describe('Duda.Conteudo e Duda.Header', () => {
     Header.montarHeader(doc, 'index.html');
 
     const topo = doc.getElementById('topo');
-    assert.equal(topo.querySelector('.classe-trigger-icone').textContent, '🧤');
+    assert.equal(topo.querySelector('.classe-trigger-icone'), null);
     assert.equal(topo.querySelector('.classe-trigger-nome').textContent, 'Paredão');
 
     const opcaoParedao = topo.querySelector('[data-classe-opcao="paredao"]');
+    assert.equal(opcaoParedao.querySelector('.classe-opcao-icone'), null);
+    assert.equal(opcaoParedao.querySelector('.classe-opcao-texto').textContent, 'Paredão (Goleira)');
     assert.equal(opcaoParedao.classList.contains('ativo'), true);
     assert.equal(opcaoParedao.getAttribute('aria-current'), 'true');
+  });
+
+  it('em protocolo file://, links internos do header acompanham a classe atual ao montar e ao trocar', () => {
+    const originalLocation = Object.getOwnPropertyDescriptor(globalThis, 'location');
+    try {
+      Object.defineProperty(globalThis, 'location', {
+        value: { protocol: 'file:', search: '', pathname: '/escolinha.html', hash: '' },
+        configurable: true,
+        writable: true
+      });
+
+      const Tema = require('../js/core/tema.js');
+      const Header = require('../js/core/header.js');
+      Tema.salvarClasse('paredao');
+
+      const doc = criarDocFake();
+      const linkMain = doc.createElement('a');
+      linkMain.setAttribute('href', 'agendar.html');
+      doc.body.appendChild(linkMain);
+      doc.querySelectorAll = (sel) => doc.body.querySelectorAll(sel);
+
+      Header.montarHeader(doc, 'escolinha.html');
+
+      const topo = doc.getElementById('topo');
+      const linksNav = topo.querySelectorAll('.nav-lista a');
+      assert.equal(linksNav[1].getAttribute('href'), 'agendar.html?classe=paredao');
+      assert.equal(linkMain.getAttribute('href'), 'agendar.html?classe=paredao');
+
+      const btnXerifa = topo.querySelector('[data-classe-opcao="xerifa"]');
+      btnXerifa.click();
+
+      assert.equal(linksNav[1].getAttribute('href'), 'agendar.html?classe=xerifa');
+      assert.equal(linkMain.getAttribute('href'), 'agendar.html?classe=xerifa');
+      const linkRefazer = topo.querySelector('.classe-refazer');
+      assert.equal(linkRefazer.getAttribute('href'), 'index.html?classe=xerifa#quiz');
+    } finally {
+      if (originalLocation) {
+        Object.defineProperty(globalThis, 'location', originalLocation);
+      } else {
+        delete globalThis.location;
+      }
+    }
   });
 });

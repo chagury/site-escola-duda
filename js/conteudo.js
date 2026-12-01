@@ -29,10 +29,79 @@
         'Seja você iniciante dando os primeiros passos com a bola ou atleta buscando evolução tática, aqui tem espaço para o seu futebol crescer.' // TODO dona: revisar chamada final
       ]
     },
+    // Seção "A escolinha" exibida na página inicial, logo abaixo do carrossel.
+    // Adaptado de lffsb.com.br/soccer-school-woman — TODO dona: revisar textos e números.
+    escolinha: {
+      titulo: 'Treino de verdade, pensado para meninas',
+      intro: 'Na Escola da Duda, cada treino é planejado para a realidade de meninas e adolescentes: da preparação física ao refinamento técnico, as treinadoras e treinadores acompanham de perto a evolução de cada atleta, respeitando o tempo e as particularidades de cada uma.',
+      numeros: [
+        { valor: '33', rotulo: 'anos de história' },
+        { valor: '40 mil', rotulo: 'meninas já passaram pela escola' },
+        { valor: '200', rotulo: 'atletas convocadas para a Seleção Brasileira' }
+      ],
+      objetivos: [
+        'Melhorar a estrutura para a prática do futebol feminino',
+        'Fortalecer o protagonismo das mulheres na sociedade',
+        'Desenvolver os valores do esporte em cada treino',
+        'Promover qualidade de vida por meio do esporte',
+        'Oferecer atividades com foco em meninas e adolescentes',
+        'Impulsionar o empoderamento feminino na região'
+      ],
+      metodologia: [
+        'Trabalhamos com a metodologia integrada: aspectos táticos, técnicos, físicos e psicológicos treinados juntos, de preferência a partir do jogo — campo reduzido, campo aberto, estafetas e circuitos.',
+        'Toda aula segue a programação do coordenador técnico e os princípios dos quatro momentos do jogo.'
+      ],
+      momentos: [
+        {
+          titulo: 'Transição defensiva',
+          principios: ['Mudança rápida de comportamento', 'Pressão pós-perda (REC-5)', 'Retorno rápido às linhas de marcação'],
+          subprincipios: ['Pressão pós-perda', 'Retorno às linhas', 'Equilíbrio entre as linhas']
+        },
+        {
+          titulo: 'Organização defensiva',
+          principios: ['Pressão na portadora da bola', 'Compactação', 'Coberturas orientadas', 'Bloco médio ou alto'],
+          subprincipios: ['Tomada de decisão', 'Postura de marcação', 'Posicionamento', 'Coberturas']
+        },
+        {
+          titulo: 'Transição ofensiva',
+          principios: ['Transição em velocidade', 'Agressividade no último terço'],
+          subprincipios: ['Passe acelerado', 'Passe de desequilíbrio', 'Condução em fuga']
+        },
+        {
+          titulo: 'Organização ofensiva',
+          principios: ['Jogo apoiado', 'Jogadoras em amplitude', 'Triangulações pelo lado equilibrado', 'Liberdade criativa no último terço'],
+          subprincipios: ['Decisão com rapidez', 'Atitude e criatividade no 1x1', 'Variação nas finalizações']
+        }
+      ],
+      ods: 'Nossas práticas são alinhadas aos Objetivos de Desenvolvimento Sustentável da Agenda 2030 da ONU.'
+    },
+    // Seção "Quem idealizou" — adaptado de lffsb.com.br/idealizacao. TODO dona: revisar.
+    idealizadora: {
+      nome: 'Eduarda Marranghello Luizelli',
+      apelido: 'Duda',
+      resumo: [
+        'A Duda vive o futebol feminino desde pequena. Foi jogadora profissional com passagens por Milan e Hellas Verona, na Itália, e marcou época no Internacional — onde ganhou homenagem no museu do clube — até chegar à Seleção Brasileira.',
+        'Fora das quatro linhas, coordenou as seleções femininas da CBF e o futebol feminino do Internacional. Criou a Escola da Duda e a Liga de Futebol Feminino Sul Brasileira, que também dá vida ao projeto social ABC da Bola com as Meninas.'
+      ],
+      destaques: [
+        { valor: '30', rotulo: 'anos no futebol feminino' },
+        { valor: '21', rotulo: 'anos de escolinha' },
+        { valor: '14', rotulo: 'escolas coordenadas' }
+      ],
+      formacao: [
+        'Graduada em Educação Física (CREF 4290-G)',
+        'Pós-graduada em Administração e Marketing Esportivo',
+        'Ex-atleta profissional e da Seleção Brasileira',
+        'Coordenou por 3 anos o Milan Junior Camp em Porto Alegre',
+        'Ex-diretora do futebol feminino do Sport Club Internacional',
+        'Ex-coordenadora da Seleção Brasileira Feminina (2020/2021)'
+      ],
+      saibaMais: 'https://www.lffsb.com.br/idealizacao'
+    },
     projetos: [
       {
-        titulo: 'LFFSB — Liga de Futebol Feminino de São Bernardo',
-        descricao: 'Liga parceira que fomenta torneios, festivais e o fortalecimento do futebol feminino na região.', // TODO dona: ajustar descrição da parceria com a LFFSB
+        titulo: 'LFFSB — Liga de Futebol Feminino Sul Brasileira',
+        descricao: 'Fundada em 2013 pela Duda, a Liga é a casa da Escola da Duda e do projeto social ABC da Bola com as Meninas.', // TODO dona: ajustar descrição da parceria com a LFFSB
         url: 'https://www.lffsb.com.br/'
       },
       {

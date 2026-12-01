@@ -5,6 +5,123 @@
   border-bottom: 1px solid var(--cor-borda);
 }
 
+/* Camada verde escura que "engole" o banner quando o minigame começa (fade suave) */
+.quiz-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 38%, #16402b 0%, var(--cor-jogo-palco) 68%),
+    var(--cor-jogo-palco);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--jogo-fade) ease;
+  z-index: 0;
+}
+
+.quiz-banner.quiz-banner--jogando::after {
+  opacity: 1;
+}
+
+.quiz-banner--jogando .carrossel {
+  display: none;
+}
+
+.quiz-banner--jogando .quiz-palco {
+  animation: quiz-fade-in var(--jogo-fade) ease both;
+}
+
+.quiz-banner:not(.quiz-banner--jogando) .carrossel {
+  animation: quiz-fade-in var(--jogo-fade) ease both;
+}
+
+@keyframes quiz-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ===== Carrossel do banner principal ===== */
+.carrossel {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.carrossel-trilho {
+  display: flex;
+  transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.carrossel-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.carrossel-controles {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  z-index: 2;
+}
+
+.carrossel--unico .carrossel-controles {
+  display: none;
+}
+
+.carrossel-seta {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--cor-borda);
+  background-color: var(--cor-fundo-card);
+  color: var(--cor-texto);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.carrossel-seta:hover {
+  border-color: var(--cor-destaque);
+  color: var(--cor-destaque);
+}
+
+.carrossel-pontos {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.carrossel-ponto {
+  width: 0.65rem;
+  height: 0.65rem;
+  padding: 0;
+  border-radius: 9999px;
+  border: 0;
+  background-color: var(--cor-borda);
+  cursor: pointer;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.carrossel-ponto[aria-current="true"] {
+  width: 1.75rem;
+  background-color: var(--cor-destaque);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-banner::after,
+  .carrossel-trilho {
+    transition: none;
+  }
+  .quiz-banner--jogando .quiz-palco,
+  .quiz-banner:not(.quiz-banner--jogando) .carrossel {
+    animation: none;
+  }
+}
+
 .quiz-banner::before {
   content: '';
   position: absolute;
@@ -49,6 +166,9 @@
 }
 
 .quiz-titulo {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
   font-size: clamp(2.15rem, 5vw, 3.6rem);
   line-height: 1.08;
   margin-bottom: 1.15rem;

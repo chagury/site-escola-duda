@@ -36,13 +36,13 @@
     }
 
     return {
-      fundo: token('--cor-fundo', 'black'),
-      fundo2: token('--cor-fundo-2', 'black'),
+      fundo: token('--cor-fundo', '#0e2419'),
+      fundo2: token('--cor-fundo-2', '#143222'),
       texto: token('--cor-texto', 'white'),
       primaria: token('--cor-primaria', 'white'),
       destaque: token('--cor-destaque', 'yellow'),
       borda: token('--cor-borda', 'white'),
-      jogoFundo: token('--cor-jogo-fundo', 'black'),
+      jogoFundo: token('--cor-jogo-fundo', '#0f2e1f'),
       jogoBorda: token('--cor-jogo-borda', 'white'),
       jogoTexto: token('--cor-jogo-texto', 'white'),
       campo: campo
@@ -75,9 +75,7 @@
       }
     }
 
-    var iconeEl = doc.querySelector('.classe-trigger-icone');
     var nomeEl = doc.querySelector('.classe-trigger-nome');
-    if (iconeEl) iconeEl.textContent = info ? info.icone : '⚽';
     if (nomeEl) nomeEl.textContent = info ? info.nome : 'Classe';
 
     var botoes = doc.querySelectorAll('[data-classe-opcao]');
@@ -100,6 +98,9 @@
     var completoBox = doc.getElementById('quiz-completo');
     var classeId = Tema.obterClasse();
     var temClasse = classeId !== 'padrao';
+
+    // Fundo do banner faz fade para o verde escuro do jogo (ver .quiz-banner--jogando)
+    secao.classList.toggle('quiz-banner--jogando', Boolean(estadoExpandido));
 
     if (hero) {
       hero.classList.toggle('quiz-hero--compacto', temClasse && !estadoExpandido);
@@ -124,7 +125,7 @@
         var tituloCompacto = doc.getElementById('quiz-classe-atual');
         var descCompacta = doc.getElementById('quiz-classe-descricao');
         if (tituloCompacto && info) {
-          tituloCompacto.textContent = 'Sua classe: ' + info.icone + ' ' + info.nome;
+          tituloCompacto.textContent = 'Sua classe: ' + info.nome;
         }
         if (descCompacta && info) {
           descCompacta.textContent = info.posicao + ' — ' + info.descricao;
@@ -165,7 +166,7 @@
     var ALTURA = Engine ? Engine.ALTURA : 240;
     var campo = cores.campo;
 
-    ctx.fillStyle = cores.fundo;
+    ctx.fillStyle = campo.areaTecnica || cores.jogoFundo;
     ctx.fillRect(0, 0, LARGURA, ALTURA);
 
     ctx.save();
@@ -175,7 +176,7 @@
     ctx.fillStyle = campo.arquibancada || cores.fundo2;
     ctx.fillRect(0, 0, LARGURA, 74);
 
-    ctx.fillStyle = cores.fundo2;
+    ctx.fillStyle = cores.jogoFundo;
     ctx.fillRect(16, 14, LARGURA - 32, 12);
     ctx.fillStyle = cores.primaria;
     ctx.fillRect(24, 17, 68, 6);
@@ -509,7 +510,7 @@
 
       var meta = doc.createElement('p');
       meta.className = 'jogo-resultado-meta';
-      meta.textContent = classe.icone + ' ' + classe.posicao;
+      meta.textContent = classe.posicao;
 
       var desc = doc.createElement('p');
       desc.className = 'jogo-resultado-desc';
@@ -541,7 +542,7 @@
           aoAplicarEstilo(classe);
         }
         atualizarPainelBanner(doc, false);
-        var conteudoAlvo = doc.getElementById('conteudo') || doc.querySelector('main > section:nth-of-type(2)');
+        var conteudoAlvo = doc.getElementById('escolinha') || doc.getElementById('conteudo') || doc.querySelector('main > section:nth-of-type(2)');
         if (conteudoAlvo && typeof conteudoAlvo.scrollIntoView === 'function') {
           conteudoAlvo.scrollIntoView({ behavior: 'smooth' });
         }

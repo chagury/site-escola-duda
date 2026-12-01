@@ -1,3 +1,28 @@
+/* Prometo — fonte da identidade LFFSB / Escola da Duda (extraída de lffsb.com.br) */
+@font-face {
+  font-family: 'Prometo';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('../assets/fonts/prometo-light.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Prometo';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/prometo-bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Prometo';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('../assets/fonts/prometo-xbold.woff2') format('woff2');
+}
+
 @font-face {
   font-family: 'Cinzel';
   font-style: normal;
@@ -55,23 +80,35 @@
 }
 
 :root {
-  --cor-fundo: #0b0b2b;
-  --cor-fundo-2: #141440;
-  --cor-fundo-card: #1a1a4e;
-  --cor-texto: #f5f5fa;
-  --cor-texto-suave: #b8b8d6;
-  --cor-primaria: #5a5af5;
-  --cor-primaria-texto: #ffffff;
-  --cor-destaque: #e5b84b;
-  --cor-borda: #34347a;
+  /* ===== Cores da marca (edite aqui — TODO dona: paleta oficial ainda em definição) ===== */
+  --cor-marca-verde: #1f4d33;       /* verde Escola da Duda */
+  --cor-marca-verde-escuro: #0e2419;
+  --cor-marca-teal: #2c838c;        /* teal LFFSB */
+  --cor-marca-teal-claro: #6fd0c3;  /* bola do escudo LFFSB */
+  --cor-marca-branco: #f3f8f4;
 
-  --fonte-titulo: 'Cinzel', Georgia, 'Times New Roman', serif;
-  --fonte-corpo: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  /* ===== Tokens semânticos usados pelo site ===== */
+  --cor-fundo: var(--cor-marca-verde-escuro);
+  --cor-fundo-2: #143222;
+  --cor-fundo-card: #1b4030;
+  --cor-texto: var(--cor-marca-branco);
+  --cor-texto-suave: #b5cdbf;
+  --cor-primaria: var(--cor-marca-teal);
+  --cor-primaria-texto: #ffffff;
+  --cor-destaque: var(--cor-marca-teal-claro);
+  --cor-borda: #2b5a43;
+
+  --fonte-titulo: 'Prometo', 'Trebuchet MS', system-ui, sans-serif;
+  --fonte-corpo: 'Prometo', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --fonte-pixel: 'Press Start 2P', 'Courier New', monospace;
 
-  --cor-jogo-fundo: #000000;
-  --cor-jogo-borda: #ffffff;
-  --cor-jogo-texto: #ffffff;
+  /* ===== Minigame (sem preto: tudo em verde escuro) ===== */
+  --cor-jogo-fundo: #0f2e1f;
+  --cor-jogo-fundo-2: #163d2a;     /* hover / realce dentro das caixas */
+  --cor-jogo-palco: #0a2015;       /* fundo do banner enquanto o jogo roda */
+  --cor-jogo-borda: #e9f5ee;
+  --cor-jogo-texto: #f3f8f4;
+  --jogo-fade: 0.6s;
 }
 
 [data-classe="paredao"] {

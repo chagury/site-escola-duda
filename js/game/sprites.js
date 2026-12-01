@@ -4,15 +4,15 @@
   var SPRITES = {
     jogadora: {
       paleta: {
-        O: '#181824',
+        O: '#0c2b1c',
         H: '#3d2314',
         S: '#e8a87c',
-        E: '#181824',
-        J: '#4a5af5',
-        A: '#e5b84b',
-        C: '#1c2246',
-        W: '#f5f5fa',
-        B: '#262638'
+        E: '#0c2b1c',
+        J: '#2c838c',
+        A: '#6fd0c3',
+        C: '#17422b',
+        W: '#f3f8f4',
+        B: '#163d29'
       },
       matriz: [
         '....OOOO....',
@@ -35,15 +35,15 @@
 
     jogadora_2: {
       paleta: {
-        O: '#181824',
+        O: '#0c2b1c',
         H: '#3d2314',
         S: '#e8a87c',
-        E: '#181824',
-        J: '#4a5af5',
-        A: '#e5b84b',
-        C: '#1c2246',
-        W: '#f5f5fa',
-        B: '#262638'
+        E: '#0c2b1c',
+        J: '#2c838c',
+        A: '#6fd0c3',
+        C: '#17422b',
+        W: '#f3f8f4',
+        B: '#163d29'
       },
       matriz: [
         '....OOOO....',
@@ -66,14 +66,14 @@
 
     tecnico: {
       paleta: {
-        O: '#181824',
+        O: '#0c2b1c',
         V: '#18a974',
         A: '#e5b84b',
         H: '#3b241b',
         S: '#dfa379',
-        E: '#181824',
+        E: '#0c2b1c',
         J: '#243b6b',
-        C: '#1a2038',
+        C: '#173d28',
         B: '#f5f5fa'
       },
       matriz: [
@@ -97,16 +97,16 @@
 
     goleira: {
       paleta: {
-        O: '#181824',
+        O: '#0c2b1c',
         H: '#2b1b17',
         A: '#f2c94c',
         S: '#c6865c',
-        E: '#181824',
+        E: '#0c2b1c',
         J: '#18a974',
         G: '#eefaf6',
         C: '#162420',
         W: '#eefaf6',
-        B: '#1e2422'
+        B: '#153826'
       },
       matriz: [
         '....OOOO....',
@@ -129,11 +129,11 @@
 
     zagueira: {
       paleta: {
-        O: '#181824',
+        O: '#0c2b1c',
         H: '#261822',
         A: '#f0b95b',
         S: '#8d5534',
-        E: '#181824',
+        E: '#0c2b1c',
         J: '#c93b5b',
         C: '#2a101b',
         W: '#fbf2f4',
@@ -160,10 +160,10 @@
 
     meia: {
       paleta: {
-        O: '#181824',
+        O: '#0c2b1c',
         H: '#9e472a',
         S: '#f4c2a1',
-        E: '#181824',
+        E: '#0c2b1c',
         J: '#8b5cf6',
         A: '#38bdf8',
         C: '#231747',
@@ -191,11 +191,11 @@
 
     atacante: {
       paleta: {
-        O: '#181824',
-        H: '#1f1b2e',
+        O: '#0c2b1c',
+        H: '#3b2316',
         A: '#ffd166',
         S: '#d9986b',
-        E: '#181824',
+        E: '#0c2b1c',
         J: '#f26419',
         C: '#2e160c',
         W: '#fcf5f0',
@@ -222,9 +222,9 @@
 
     bola: {
       paleta: {
-        O: '#181824',
+        O: '#0c2b1c',
         W: '#f5f5fa',
-        B: '#242438',
+        B: '#1a4730',
         G: '#c4c8e0'
       },
       matriz: [
@@ -241,7 +241,7 @@
 
     seta: {
       paleta: {
-        O: '#181824',
+        O: '#0c2b1c',
         G: '#e5b84b',
         H: '#fff3b0'
       },
@@ -260,7 +260,7 @@
 
     banco: {
       paleta: {
-        O: '#181824',
+        O: '#0c2b1c',
         W: '#b56537',
         D: '#7c3f1d',
         M: '#8a94b8',
@@ -285,7 +285,7 @@
 
     gol: {
       paleta: {
-        O: '#181824',
+        O: '#0c2b1c',
         W: '#f5f5fa',
         S: '#c8cee6',
         N: '#dce2f2'
@@ -338,10 +338,10 @@
   var PALETA_CAMPO = {
     gramadoClaro: '#2e7d47',
     gramadoEscuro: '#25693b',
-    areaTecnica: '#1b4a2b',
+    areaTecnica: '#19472b',
     linha: '#eef5ee',
-    sombra: '#12261a',
-    arquibancada: '#182436'
+    sombra: '#143823',
+    arquibancada: '#133622'
   };
 
   var api = {
