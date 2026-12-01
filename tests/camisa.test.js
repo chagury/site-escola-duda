@@ -85,6 +85,24 @@ function criarElementoSvgFake(tag, doc) {
       if (!listeners.has(tipo)) listeners.set(tipo, []);
       listeners.get(tipo).push(fn);
     },
+    dispatchEvent(evt) {
+      const fns = listeners.get(evt.type) || [];
+      for (const fn of fns) fn(evt);
+    },
+    closest(seletor) {
+      let atual = el;
+      while (atual) {
+        if (seletor.startsWith('[')) {
+          const m = seletor.match(/^\[([^=\]]+)(?:=["']?([^"'\]]*)["']?)?\]$/);
+          if (m) {
+            const attr = atual.getAttribute && atual.getAttribute(m[1]);
+            if (m[2] !== undefined ? attr === m[2] : attr !== null) return atual;
+          }
+        }
+        atual = atual.parentNode;
+      }
+      return null;
+    },
     cloneNode(deep) {
       const copia = criarElementoSvgFake(tag, doc);
       atributos.forEach((v, k) => copia.setAttribute(k, v));
@@ -166,15 +184,27 @@ describe('Duda.Camisa (modelo)', () => {
     }
   });
 
-  it('expõe ESTAMPAS e FONTES exatamente conforme especificação', () => {
+  it('expõe ESTILOS (4 cortes), ESTAMPAS (12 opções) e FONTES conforme especificação', () => {
     const Camisa = require('../js/camisa/modelo.js');
+    assert.deepEqual(Camisa.ESTILOS, [
+      'cropped',
+      'boxy',
+      'regular',
+      'oversized'
+    ]);
     assert.deepEqual(Camisa.ESTAMPAS, [
       'lisa',
       'listras-verticais',
       'listras-horizontais',
       'faixa-diagonal',
       'metade',
-      'gradiente'
+      'gradiente',
+      'chevron',
+      'ondas',
+      'geometrica',
+      'raios',
+      'xadrez',
+      'pinstripes'
     ]);
     assert.deepEqual(Camisa.FONTES, [
       'Bebas Neue',
@@ -185,31 +215,51 @@ describe('Duda.Camisa (modelo)', () => {
     ]);
   });
 
-  it('padrao() retorna estrutura completa e cópias independentes', () => {
+  it('padrao() retorna estrutura completa com estilo regular, sem logos editáveis e cópias independentes', () => {
     const Camisa = require('../js/camisa/modelo.js');
     const a = Camisa.padrao();
     const b = Camisa.padrao();
 
     assert.deepEqual(a, b);
-    a.frente.logo.x = 10;
+    a.frente.texto.x = 15;
     a.costas.nome.valor = 'ALTERADO';
-    assert.notEqual(b.frente.logo.x, 10);
+    assert.notEqual(b.frente.texto.x, 15);
     assert.notEqual(b.costas.nome.valor, 'ALTERADO');
 
-    assert.equal(typeof a.estampa, 'string');
+    assert.equal(a.estilo, 'regular');
+    assert.equal(a.estampa, 'lisa');
     assert.match(a.corBase, /^#[0-9a-fA-F]{6}$/);
     assert.match(a.corDetalhe, /^#[0-9a-fA-F]{6}$/);
     assert.match(a.corGola, /^#[0-9a-fA-F]{6}$/);
-    assert.ok(a.frente && a.frente.logo && a.frente.texto);
+    assert.ok(a.frente && a.frente.texto);
+    assert.equal(a.frente.logo, undefined);
+    assert.equal(a.frente.logoLiga, undefined);
     assert.ok(a.costas && a.costas.nome && a.costas.numero);
     assert.equal(typeof a.costas.posicao, 'string');
   });
 
-  it('normalizar(null) e normalizar({}) são deep-equal a padrao()', () => {
+  it('normalizar(null), normalizar({}) e payloads legados com logo/logoLiga migram limpos', () => {
     const Camisa = require('../js/camisa/modelo.js');
     assert.deepEqual(Camisa.normalizar(null), Camisa.padrao());
     assert.deepEqual(Camisa.normalizar(undefined), Camisa.padrao());
     assert.deepEqual(Camisa.normalizar({}), Camisa.padrao());
+
+    const migrado = Camisa.normalizar({
+      estilo: 'boxy',
+      estampa: 'chevron',
+      frente: {
+        logo: { ativo: false, x: 10, y: 10, escala: 2 },
+        logoLiga: { ativo: true, x: 90, y: 10, escala: 0.5 },
+        texto: { valor: 'DUDA FC' }
+      }
+    });
+    assert.equal(migrado.estilo, 'boxy');
+    assert.equal(migrado.estampa, 'chevron');
+    assert.equal(migrado.frente.logo, undefined);
+    assert.equal(migrado.frente.logoLiga, undefined);
+
+    const estiloInvalido = Camisa.normalizar({ estilo: 'slim-fit' });
+    assert.equal(estiloInvalido.estilo, 'regular');
   });
 
   it('normalizar corta textos em 12 chars, preserva string vazia e conta emoji como 1 caractere', () => {
@@ -258,17 +308,17 @@ describe('Duda.Camisa (modelo)', () => {
     assert.equal(Camisa.normalizar({ costas: { numero: { valor: null } } }).costas.numero.valor, null);
   });
 
-  it('normalizar faz clamp de x/y entre 0 e 100 e valida estampa, fonte e cores hex', () => {
+  it('normalizar faz clamp de x/y entre 0 e 100 e valida estilo, estampa, fonte e cores hex', () => {
     const Camisa = require('../js/camisa/modelo.js');
     const base = Camisa.padrao();
 
     const norm = Camisa.normalizar({
+      estilo: 'oversized',
       estampa: 'xyz',
       corBase: 'red',
       corDetalhe: '#abc',
       corGola: 'rgb(0,0,0)',
       frente: {
-        logo: { x: 140, y: -20, escala: 10 },
         texto: { x: -5, y: 120, fonte: 'Comic Sans', cor: '#12345' }
       },
       costas: {
@@ -277,13 +327,11 @@ describe('Duda.Camisa (modelo)', () => {
       }
     });
 
+    assert.equal(norm.estilo, 'oversized');
     assert.equal(norm.estampa, 'lisa');
     assert.equal(norm.corBase, base.corBase);
     assert.equal(norm.corDetalhe, '#aabbcc');
     assert.equal(norm.corGola, base.corGola);
-    assert.equal(norm.frente.logo.x, 100);
-    assert.equal(norm.frente.logo.y, 0);
-    assert.ok(norm.frente.logo.escala <= 2 && norm.frente.logo.escala >= 0.4);
     assert.equal(norm.frente.texto.x, 0);
     assert.equal(norm.frente.texto.y, 100);
     assert.equal(norm.frente.texto.fonte, base.frente.texto.fonte);
@@ -305,19 +353,21 @@ describe('Duda.Camisa (modelo)', () => {
     assert.deepEqual(Camisa.carregar(), Camisa.padrao());
 
     const custom = Camisa.normalizar({
-      estampa: 'faixa-diagonal',
+      estilo: 'cropped',
+      estampa: 'ondas',
       corBase: '#112233',
       costas: { nome: { valor: 'MARTA' }, numero: { valor: 10 }, posicao: 'Meia' }
     });
     assert.equal(Camisa.salvar(custom), true);
 
     const bruto = JSON.parse(globalThis.localStorage.getItem('duda.camisa'));
-    assert.equal(bruto.estampa, 'faixa-diagonal');
+    assert.equal(bruto.estilo, 'cropped');
+    assert.equal(bruto.estampa, 'ondas');
     assert.deepEqual(Camisa.carregar(), custom);
   });
 });
 
-describe('Duda.CamisaRender', () => {
+describe('Duda.CamisaRender — 4 modelagens anatômicas, realismo e logos fixas', () => {
   let originalXMLSerializer;
   let originalImage;
 
@@ -334,32 +384,135 @@ describe('Duda.CamisaRender', () => {
     else globalThis.Image = originalImage;
   });
 
-  it('renderizar desenha frente e costas para todas as estampas e omite número null', () => {
+  it('expõe MOLDES anatômicos distintos e proporcionais para cropped, boxy, regular e oversized', () => {
+    const Camisa = require('../js/camisa/modelo.js');
+    const Render = require('../js/camisa/render.js');
+
+    assert.ok(Render.MOLDES, 'Render.MOLDES deve ser exportado');
+    for (const estilo of Camisa.ESTILOS) {
+      const m = Render.MOLDES[estilo];
+      assert.ok(m, `Molde ausente para ${estilo}`);
+      assert.equal(typeof m.silhueta, 'string');
+      assert.ok(m.silhueta.length > 80, `Silhueta de ${estilo} deve ter curvas detalhadas`);
+      assert.ok(m.area && m.area.largura > 0 && m.area.altura > 0);
+    }
+
+    const { cropped, boxy, regular, oversized } = Render.MOLDES;
+    // Hierarquia real de comprimento: Cropped < Boxy < Regular < Oversized
+    assert.ok(cropped.barraY < boxy.barraY, 'Cropped deve ser mais curta que Boxy');
+    assert.ok(boxy.barraY < regular.barraY, 'Boxy deve ser mais curta que Regular');
+    assert.ok(regular.barraY < oversized.barraY, 'Regular deve ser mais curta que Oversized');
+
+    // Hierarquia real de largura do tronco: Regular < Boxy < Oversized
+    assert.ok(regular.troncoLargura < boxy.troncoLargura, 'Boxy deve ser mais larga que Regular');
+    assert.ok(boxy.troncoLargura < oversized.troncoLargura, 'Oversized deve ser mais larga que Boxy');
+
+    // Oversized tem mangas mais longas (queda de ombro até próximo ao cotovelo)
+    assert.ok(oversized.mangaFimY > regular.mangaFimY, 'Oversized deve ter manga mais comprida que Regular');
+
+    // Silhuetas distintas (não apenas scale de uma única path)
+    const silhuetas = new Set(Camisa.ESTILOS.map((e) => Render.MOLDES[e].silhueta));
+    assert.equal(silhuetas.size, 4);
+  });
+
+  it('renderiza as duas logos fixas simétricas na frente (Duda no peito direito e LFFSB no peito esquerdo) sem arraste', () => {
     const Camisa = require('../js/camisa/modelo.js');
     const Render = require('../js/camisa/render.js');
     const doc = criarDocSvgFake();
 
-    for (const estampa of Camisa.ESTAMPAS) {
+    for (const estilo of Camisa.ESTILOS) {
       const svg = doc.createElement('svg');
       svg.ownerDocument = doc;
-      const design = Camisa.normalizar({
-        estampa,
-        frente: { texto: { valor: 'STREET 10' } },
-        costas: { nome: { valor: 'DUDA' }, numero: { valor: 9 }, posicao: 'Atacante' }
-      });
+      const design = Camisa.normalizar({ estilo, corDetalhe: '#fedcba' });
 
       Render.renderizar(svg, design, 'frente');
-      const xmlFrente = svg.serializar();
-      assert.ok(xmlFrente.includes('STREET 10'), `${estampa} frente deve renderizar texto frontal`);
-      assert.ok(svg.querySelector('[data-arrastavel="logo"]'), `${estampa} frente deve incluir logo arrastável`);
-      assert.ok(!xmlFrente.includes('Atacante'), 'frente não deve exibir posição das costas');
+      assert.equal(svg.getAttribute('data-estilo'), estilo);
 
-      Render.renderizar(svg, design, 'costas');
-      const xmlCostas = svg.serializar();
-      assert.ok(xmlCostas.includes('DUDA'), `${estampa} costas deve exibir nome`);
-      assert.ok(xmlCostas.includes('>9<'), `${estampa} costas deve exibir número`);
-      assert.ok(xmlCostas.includes('Atacante'), `${estampa} costas deve exibir posição`);
+      const logoDuda = svg.querySelector('[data-camisa-parte="logo-duda"]');
+      const logoLffsb = svg.querySelector('[data-camisa-parte="logo-lffsb"]');
+      assert.ok(logoDuda, `Logo Duda deve existir sempre na frente (${estilo})`);
+      assert.ok(logoLffsb, `Logo LFFSB deve existir sempre na frente (${estilo})`);
+
+      // Nenhuma logo pode ser arrastável
+      assert.equal(logoDuda.getAttribute('data-arrastavel'), null);
+      assert.equal(logoLffsb.getAttribute('data-arrastavel'), null);
       assert.equal(svg.querySelector('[data-arrastavel="logo"]'), null);
+      assert.equal(svg.querySelector('[data-arrastavel="logoLiga"]'), null);
+      // Apenas o texto frontal continua arrastável
+      assert.ok(svg.querySelector('[data-arrastavel="texto"]'));
+
+      // Peito direito de quem veste = esquerda do visor (x < 200) para Duda
+      // Peito esquerdo de quem veste = direita do visor (x > 200) para LFFSB
+      const mDuda = (logoDuda.getAttribute('transform') || '').match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/);
+      const mLiga = (logoLffsb.getAttribute('transform') || '').match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/);
+      assert.ok(mDuda && mLiga, 'Transforms das logos devem conter translate(x y)');
+      const dudaX = Number(mDuda[1]);
+      const dudaY = Number(mDuda[2]);
+      const ligaX = Number(mLiga[1]);
+      const ligaY = Number(mLiga[2]);
+
+      assert.ok(dudaX < 200, `Duda deve ficar no peito direito (x < 200), obteve ${dudaX}`);
+      assert.ok(ligaX > 200, `LFFSB deve ficar no peito esquerdo (x > 200), obteve ${ligaX}`);
+      assert.equal(Math.round((dudaX + ligaX) * 10) / 10, 400, 'Logos devem ser simétricas em torno de x=200');
+      assert.equal(dudaY, ligaY, 'Logos devem estar alinhadas na mesma altura do peito');
+
+      // Costas não devem exibir nenhuma das logos do peito
+      Render.renderizar(svg, design, 'costas');
+      assert.equal(svg.querySelector('[data-camisa-parte="logo-duda"]'), null);
+      assert.equal(svg.querySelector('[data-camisa-parte="logo-lffsb"]'), null);
+    }
+  });
+
+  it('renderiza frente e costas para todas as 12 estampas x 4 estilos com camadas de realismo e sem colisão de IDs', () => {
+    const Camisa = require('../js/camisa/modelo.js');
+    const Render = require('../js/camisa/render.js');
+    const doc = criarDocSvgFake();
+
+    for (const estilo of Camisa.ESTILOS) {
+      for (const estampa of Camisa.ESTAMPAS) {
+        const svg = doc.createElement('svg');
+        svg.ownerDocument = doc;
+        const design = Camisa.normalizar({
+          estilo,
+          estampa,
+          frente: { texto: { valor: 'STREET 10' } },
+          costas: { nome: { valor: 'DUDA' }, numero: { valor: 9 }, posicao: 'Atacante' }
+        });
+
+        Render.renderizar(svg, design, 'frente');
+        const xmlFrente = svg.serializar();
+        assert.ok(xmlFrente.includes('STREET 10'), `${estilo}/${estampa} frente deve renderizar texto frontal`);
+        assert.ok(svg.querySelector('[data-camisa-parte="malha"]'), 'deve ter textura de malha');
+        assert.ok(svg.querySelector('[data-camisa-parte="dobras"]'), 'deve ter camada realista de dobras');
+        assert.ok(svg.querySelector('[data-camisa-parte="gola"]'), 'deve ter gola realista');
+        assert.ok(!xmlFrente.includes('Atacante'), 'frente não deve exibir posição das costas');
+
+        Render.renderizar(svg, design, 'costas');
+        const xmlCostas = svg.serializar();
+        assert.ok(xmlCostas.includes('DUDA'), `${estilo}/${estampa} costas deve exibir nome`);
+        assert.ok(xmlCostas.includes('>9<'), `${estilo}/${estampa} costas deve exibir número`);
+        assert.ok(xmlCostas.includes('Atacante'), `${estilo}/${estampa} costas deve exibir posição`);
+
+        if (estilo === 'cropped') {
+          const numEl = svg.querySelector('[data-camisa-parte="numero"]');
+          const numY = Number(numEl.getAttribute('y'));
+          assert.ok(numY < Render.MOLDES.cropped.barraY - 20, 'Número no corte cropped deve caber acima da barra curta');
+        }
+      }
+    }
+
+    // Verifica ausência de colisão de IDs entre múltiplos SVGs no mesmo documento
+    const svgA = doc.createElement('svg');
+    const svgB = doc.createElement('svg');
+    svgA.ownerDocument = doc;
+    svgB.ownerDocument = doc;
+    Render.renderizar(svgA, Camisa.padrao(), 'frente');
+    Render.renderizar(svgB, Camisa.padrao(), 'frente');
+    const idsA = svgA.querySelectorAll('[id]').map((n) => n.getAttribute('id'));
+    const idsB = new Set(svgB.querySelectorAll('[id]').map((n) => n.getAttribute('id')));
+    assert.ok(idsA.length >= 4);
+    for (const id of idsA) {
+      assert.ok(!idsB.has(id), `ID duplicado entre instâncias de SVG: ${id}`);
     }
 
     const svgSemNum = doc.createElement('svg');
@@ -368,7 +521,7 @@ describe('Duda.CamisaRender', () => {
     assert.equal(svgSemNum.querySelector('[data-camisa-parte="numero"]'), null);
   });
 
-  it('exportarPNG embute as 5 fontes em base64 no SVG e gera PNG dataURL', async () => {
+  it('exportarPNG embute as 5 fontes e as 2 logos em base64 sem mix-blend-mode', async () => {
     const Camisa = require('../js/camisa/modelo.js');
     const FontesBase64 = require('../js/camisa/fontes-base64.js');
     const Render = require('../js/camisa/render.js');
@@ -383,7 +536,7 @@ describe('Duda.CamisaRender', () => {
     const doc = criarDocSvgFake();
     const svg = doc.createElement('svg');
     svg.ownerDocument = doc;
-    Render.renderizar(svg, Camisa.padrao(), 'frente');
+    Render.renderizar(svg, Camisa.normalizar({ estilo: 'oversized', estampa: 'geometrica' }), 'frente');
 
     let svgCapturado = '';
     globalThis.XMLSerializer = class {
@@ -423,40 +576,11 @@ describe('Duda.CamisaRender', () => {
 
     const dataUrl = await Render.exportarPNG(svg);
     assert.ok(dataUrl.startsWith('data:image/png;base64,'));
+    assert.ok(!svgCapturado.includes('mix-blend-mode'), 'Não deve usar mix-blend-mode que falha no canvas');
+    assert.ok(svgCapturado.includes('data:image/png;base64,'), 'Deve conter as logos em base64');
     for (const fonte of Camisa.FONTES) {
       assert.ok(svgCapturado.includes(fonte), `SVG exportado deve embutir @font-face de ${fonte}`);
       assert.ok(svgCapturado.includes('data:font/woff2;base64,'));
-    }
-  });
-});
-
-describe('Duda.Camisa — logos Duda e LFFSB', () => {
-  it('normaliza logoLiga e flags ativo, com Duda ligado e LFFSB desligado por padrão', () => {
-    const Camisa = require('../js/camisa/modelo.js');
-    const base = Camisa.padrao();
-    assert.equal(base.frente.logo.ativo, true);
-    assert.equal(base.frente.logoLiga.ativo, false);
-
-    const n = Camisa.normalizar({ frente: { logo: { ativo: 'sim' }, logoLiga: { ativo: true, x: 150, escala: 9 } } });
-    assert.equal(n.frente.logo.ativo, true);
-    assert.equal(n.frente.logoLiga.ativo, true);
-    assert.equal(n.frente.logoLiga.x, 100);
-    assert.ok(n.frente.logoLiga.escala <= Camisa.ESCALA_MAX);
-  });
-
-  it('renderiza um, os dois ou nenhum logo conforme as flags', () => {
-    const Camisa = require('../js/camisa/modelo.js');
-    const Render = require('../js/camisa/render.js');
-    const doc = criarDocSvgFake();
-    const casos = [
-      [true, false], [false, true], [true, true], [false, false]
-    ];
-    for (const [duda, liga] of casos) {
-      const svg = doc.createElement('svg');
-      svg.ownerDocument = doc;
-      Render.renderizar(svg, Camisa.normalizar({ frente: { logo: { ativo: duda }, logoLiga: { ativo: liga } } }), 'frente');
-      assert.equal(Boolean(svg.querySelector('[data-arrastavel="logo"]')), duda);
-      assert.equal(Boolean(svg.querySelector('[data-arrastavel="logoLiga"]')), liga);
     }
   });
 });
@@ -487,6 +611,9 @@ function montarDocCamisaUI() {
     el.addEventListener = (tipo, fn) => {
       if (!mapaListeners.has(tipo)) mapaListeners.set(tipo, []);
       mapaListeners.get(tipo).push(fn);
+    };
+    el.dispatchEvent = (evt) => {
+      for (const fn of mapaListeners.get(evt.type) || []) fn(evt);
     };
     el.click = () => {
       for (const fn of mapaListeners.get('click') || []) fn({ type: 'click', target: el });
@@ -527,6 +654,7 @@ function montarDocCamisaUI() {
   visorInner.setAttribute('id', 'camisa-visor-inner');
   const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('id', 'camisa-svg');
+  svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 460 });
   visorInner.appendChild(svg);
   visor.appendChild(visorInner);
   body.appendChild(visor);
@@ -544,21 +672,103 @@ function montarDocCamisaUI() {
   abas.className = 'camisa-abas';
   const abaCorpo = doc.createElement('div');
   abaCorpo.className = 'camisa-aba-corpo';
-  for (const nome of ['design', 'cores', 'texto', 'logo']) {
+  for (const nome of ['design', 'cores', 'texto']) {
     const btn = doc.createElement('button');
     btn.setAttribute('data-aba-alvo', nome);
     abas.appendChild(btn);
     const painel = doc.createElement('div');
     painel.setAttribute('data-aba-painel', nome);
+    if (nome === 'design') {
+      const gradeEstilos = doc.createElement('div');
+      gradeEstilos.setAttribute('id', 'grade-estilos');
+      painel.appendChild(gradeEstilos);
+      const gradeEstampas = doc.createElement('div');
+      gradeEstampas.setAttribute('id', 'grade-estampas');
+      painel.appendChild(gradeEstampas);
+    }
     abaCorpo.appendChild(painel);
   }
   body.appendChild(abas);
   body.appendChild(abaCorpo);
 
-  return { doc, visorInner, zoomTexto, abaCorpo, abas };
+  return { doc, svg, visorInner, zoomTexto, abaCorpo, abas };
 }
 
-describe('Duda.CamisaUI — zoom fixo e painel com scroll interno', () => {
+describe('Duda.CamisaUI — estilos, estampas, 3 abas sem logo e layout fixo', () => {
+  let originalLocalStorage;
+
+  beforeEach(() => {
+    originalLocalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: criarStorageStub(),
+      configurable: true,
+      writable: true
+    });
+  });
+
+  afterEach(() => {
+    if (originalLocalStorage) {
+      Object.defineProperty(globalThis, 'localStorage', originalLocalStorage);
+    } else {
+      delete globalThis.localStorage;
+    }
+  });
+
+  it('monta os 4 estilos e 12 estampas, sincroniza o corte nas miniaturas e arrasta apenas o texto frontal', () => {
+    const CamisaUI = require('../js/camisa/ui.js');
+    const Render = require('../js/camisa/render.js');
+    const { doc, svg } = montarDocCamisaUI();
+
+    const api = CamisaUI.iniciar(doc);
+    const botoesEstilo = doc.querySelectorAll('[data-estilo-opcao]');
+    const botoesEstampa = doc.querySelectorAll('[data-estampa-opcao]');
+    assert.equal(botoesEstilo.length, 4);
+    assert.equal(botoesEstampa.length, 12);
+    assert.equal(api.obterDesign().estilo, 'regular');
+    assert.equal(svg.getAttribute('data-estilo'), 'regular');
+
+    const btnCropped = botoesEstilo.find((b) => b.dataset.estiloOpcao === 'cropped');
+    assert.ok(btnCropped);
+    btnCropped.click();
+    assert.equal(api.obterDesign().estilo, 'cropped');
+    assert.equal(svg.getAttribute('data-estilo'), 'cropped');
+    assert.equal(btnCropped.getAttribute('aria-pressed'), 'true');
+
+    // Miniaturas de estampa acompanham o estilo ativo
+    const thumbSvg = botoesEstampa[0].querySelector('svg');
+    assert.equal(thumbSvg.getAttribute('data-estilo'), 'cropped');
+
+    // Clique em logo fixa NÃO inicia arrasto; clique no texto frontal arrasta dentro da área do corte ativo
+    const logoDuda = svg.querySelector('[data-camisa-parte="logo-duda"]');
+    const posTextoAntes = Object.assign({}, api.obterDesign().frente.texto);
+    svg.dispatchEvent({ type: 'pointerdown', pointerType: 'mouse', button: 0, pointerId: 1, clientX: 155, clientY: 136, target: logoDuda });
+    svg.dispatchEvent({ type: 'pointermove', pointerId: 1, clientX: 220, clientY: 200 });
+    svg.dispatchEvent({ type: 'pointerup', pointerId: 1 });
+    assert.deepEqual(api.obterDesign().frente.texto, posTextoAntes);
+
+    const textoEl = svg.querySelector('[data-arrastavel="texto"]');
+    const inicioSvg = Render.percentualParaSvg(posTextoAntes.x, posTextoAntes.y, 'cropped');
+    svg.dispatchEvent({ type: 'pointerdown', pointerType: 'mouse', button: 0, pointerId: 2, clientX: inicioSvg.x, clientY: inicioSvg.y, target: textoEl });
+    svg.dispatchEvent({ type: 'pointermove', pointerId: 2, clientX: Render.MOLDES.cropped.area.x + Render.MOLDES.cropped.area.largura, clientY: Render.MOLDES.cropped.area.y + Render.MOLDES.cropped.area.altura });
+    svg.dispatchEvent({ type: 'pointerup', pointerId: 2 });
+    assert.equal(api.obterDesign().frente.texto.x, 100);
+    assert.equal(api.obterDesign().frente.texto.y, 100);
+  });
+
+  it('camisa.html remove controles e aba de logos e mantém 3 abas (Design, Cores, Texto) com #grade-estilos', () => {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'camisa.html'), 'utf8');
+    assert.match(html, /id="grade-estilos"/);
+    assert.match(html, /id="grade-estampas"/);
+    assert.match(html, /data-aba-alvo="design"/);
+    assert.match(html, /data-aba-alvo="cores"/);
+    assert.match(html, /data-aba-alvo="texto"/);
+    assert.doesNotMatch(html, /data-aba-alvo="logo"/);
+    assert.doesNotMatch(html, /data-aba-painel="logo"/);
+    assert.doesNotMatch(html, /marca-duda-ativa/);
+    assert.doesNotMatch(html, /marca-liga-ativa/);
+    assert.doesNotMatch(html, /id="logo-escala"/);
+  });
+
   it('zoom (+, -, 1:1) escala #camisa-visor-inner via transform sem alterar width do container', () => {
     const CamisaUI = require('../js/camisa/ui.js');
     const { doc, visorInner, zoomTexto } = montarDocCamisaUI();
@@ -599,8 +809,13 @@ describe('Duda.CamisaUI — zoom fixo e painel com scroll interno', () => {
     assert.equal(abaCorpo.scrollTop, 0);
   });
 
-  it('CSS mantém palco e painel com altura fixa igual e scroll interno no corpo das abas', () => {
+  it('CSS mantém palco e painel com altura fixa igual, 3 abas e scroll interno no corpo das abas', () => {
     const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'camisa.css'), 'utf8');
+
+    const blocoAbas = (css.match(/\.camisa-abas\s*\{[^}]*\}/) || [''])[0];
+    assert.match(blocoAbas, /repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+    assert.match(css, /\.grade-estilos\s*\{/);
+    assert.match(css, /\.estilo-card\s*\{/);
 
     const blocoVisor = (css.match(/\.camisa-visor\s*\{[^}]*\}/) || [''])[0];
     assert.match(blocoVisor, /overflow:\s*hidden/);

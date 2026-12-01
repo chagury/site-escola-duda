@@ -12,8 +12,13 @@
 
   var CHAVE_STORAGE = 'duda.camisa';
   var MAX_TEXTO = 12;
-  var ESCALA_MIN = 0.5;
-  var ESCALA_MAX = 2;
+
+  var ESTILOS = [
+    'cropped',
+    'boxy',
+    'regular',
+    'oversized'
+  ];
 
   var ESTAMPAS = [
     'lisa',
@@ -21,7 +26,13 @@
     'listras-horizontais',
     'faixa-diagonal',
     'metade',
-    'gradiente'
+    'gradiente',
+    'chevron',
+    'ondas',
+    'geometrica',
+    'raios',
+    'xadrez',
+    'pinstripes'
   ];
 
   var FONTES = [
@@ -33,41 +44,30 @@
   ];
 
   var PALETAS = [
-    { nome: 'Verde Duda', corBase: '#1f4d33', corDetalhe: '#f3f8f4', corGola: '#6fd0c3' },
-    { nome: 'Teal LFFSB', corBase: '#2c838c', corDetalhe: '#f3f8f4', corGola: '#1f4d33' },
-    { nome: 'Rua Preta & Ouro', corBase: '#16161d', corDetalhe: '#f2c94c', corGola: '#ffffff' },
-    { nome: 'Branco Clássico', corBase: '#f4f8f5', corDetalhe: '#1f4d33', corGola: '#2c838c' },
-    { nome: 'Paredão Esmeralda', corBase: '#0d2e28', corDetalhe: '#18a974', corGola: '#eefaf6' },
-    { nome: 'Xerifa Bordô', corBase: '#30101c', corDetalhe: '#f0b95b', corGola: '#fbf2f4' },
-    { nome: 'Artilheira Fogo', corBase: '#291810', corDetalhe: '#f26419', corGola: '#ffd166' }
+    { nome: 'Azul-petróleo Duda', corBase: '#014054', corDetalhe: '#fdf9f5', corGola: '#46b8a4' },
+    { nome: 'Verde Escolinha', corBase: '#1f4d33', corDetalhe: '#fdf9f5', corGola: '#f1dca1' },
+    { nome: 'Espírito da União', corBase: '#176b5c', corDetalhe: '#b4e1d8', corGola: '#fdf9f5' },
+    { nome: 'Pura Diversão', corBase: '#ebc24b', corDetalhe: '#014054', corGola: '#fdf9f5' },
+    { nome: 'Garra Competitiva', corBase: '#e87b3f', corDetalhe: '#fdf9f5', corGola: '#014054' },
+    { nome: 'Exploradora do Jogo', corBase: '#1a6085', corDetalhe: '#b4d7e8', corGola: '#fdf9f5' },
+    { nome: 'Sonho de Jogadora', corBase: '#4d681d', corDetalhe: '#d9e8af', corGola: '#fdf9f5' },
+    { nome: 'Branco Clássico', corBase: '#fdf9f5', corDetalhe: '#014054', corGola: '#2c838c' }
   ];
 
   function padrao() {
     return {
+      estilo: 'regular',
       estampa: 'lisa',
       corBase: '#1f4d33',
       corDetalhe: '#f3f8f4',
       corGola: '#6fd0c3',
       frente: {
-        // logo = "D" da Escola da Duda; logoLiga = escudo LFFSB. Pode usar um, os dois ou nenhum.
-        logo: {
-          ativo: true,
-          x: 68,
-          y: 26,
-          escala: 1
-        },
-        logoLiga: {
-          ativo: false,
-          x: 32,
-          y: 26,
-          escala: 1
-        },
         texto: {
           valor: 'DUDA FC',
           fonte: 'Bebas Neue',
           cor: '#f5f5fa',
           x: 50,
-          y: 54
+          y: 56
         }
       },
       costas: {
@@ -115,25 +115,12 @@
     return valorPadrao;
   }
 
-  function normalizarBooleano(valor, valorPadrao) {
-    return typeof valor === 'boolean' ? valor : valorPadrao;
-  }
-
   function normalizarPercentual(valor, valorPadrao) {
     if (valor === undefined || valor === null || typeof valor === 'boolean') return valorPadrao;
     if (typeof valor === 'string' && valor.trim() === '') return valorPadrao;
     var n = Number(valor);
     if (!Number.isFinite(n)) return valorPadrao;
     return Math.min(100, Math.max(0, n));
-  }
-
-  function normalizarEscala(valor, valorPadrao) {
-    if (valor === undefined || valor === null || typeof valor === 'boolean') return valorPadrao;
-    if (typeof valor === 'string' && valor.trim() === '') return valorPadrao;
-    var n = Number(valor);
-    if (!Number.isFinite(n)) return valorPadrao;
-    var limitado = Math.min(ESCALA_MAX, Math.max(ESCALA_MIN, n));
-    return Math.round(limitado * 100) / 100;
   }
 
   function normalizarNumero(valor, valorPadrao) {
@@ -150,8 +137,6 @@
     if (!ehObjeto(obj)) return base;
 
     var frenteRaw = ehObjeto(obj.frente) ? obj.frente : {};
-    var logoRaw = ehObjeto(frenteRaw.logo) ? frenteRaw.logo : {};
-    var logoLigaRaw = ehObjeto(frenteRaw.logoLiga) ? frenteRaw.logoLiga : {};
     var textoRaw = ehObjeto(frenteRaw.texto) ? frenteRaw.texto : {};
 
     var costasRaw = ehObjeto(obj.costas) ? obj.costas : {};
@@ -159,23 +144,12 @@
     var numeroRaw = ehObjeto(costasRaw.numero) ? costasRaw.numero : {};
 
     return {
+      estilo: normalizarItemLista(obj.estilo, ESTILOS, base.estilo),
       estampa: normalizarItemLista(obj.estampa, ESTAMPAS, base.estampa),
       corBase: normalizarCor(obj.corBase, base.corBase),
       corDetalhe: normalizarCor(obj.corDetalhe, base.corDetalhe),
       corGola: normalizarCor(obj.corGola, base.corGola),
       frente: {
-        logo: {
-          ativo: normalizarBooleano(logoRaw.ativo, base.frente.logo.ativo),
-          x: normalizarPercentual(logoRaw.x, base.frente.logo.x),
-          y: normalizarPercentual(logoRaw.y, base.frente.logo.y),
-          escala: normalizarEscala(logoRaw.escala, base.frente.logo.escala)
-        },
-        logoLiga: {
-          ativo: normalizarBooleano(logoLigaRaw.ativo, base.frente.logoLiga.ativo),
-          x: normalizarPercentual(logoLigaRaw.x, base.frente.logoLiga.x),
-          y: normalizarPercentual(logoLigaRaw.y, base.frente.logoLiga.y),
-          escala: normalizarEscala(logoLigaRaw.escala, base.frente.logoLiga.escala)
-        },
         texto: {
           valor: normalizarTexto(textoRaw.valor, base.frente.texto.valor),
           fonte: normalizarItemLista(textoRaw.fonte, FONTES, base.frente.texto.fonte),
@@ -215,8 +189,7 @@
   var api = {
     CHAVE_STORAGE: CHAVE_STORAGE,
     MAX_TEXTO: MAX_TEXTO,
-    ESCALA_MIN: ESCALA_MIN,
-    ESCALA_MAX: ESCALA_MAX,
+    ESTILOS: ESTILOS,
     ESTAMPAS: ESTAMPAS,
     FONTES: FONTES,
     PALETAS: PALETAS,

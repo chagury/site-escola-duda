@@ -13,13 +13,33 @@
     return null;
   }
 
+  var NOMES_ESTILOS = {
+    'cropped': 'Cropped',
+    'boxy': 'Boxy',
+    'regular': 'Regular',
+    'oversized': 'Oversized'
+  };
+
+  var DESCRICOES_ESTILOS = {
+    'cropped': 'Curta na altura da cintura',
+    'boxy': 'Quadrada e estruturada',
+    'regular': 'Corte futebol clássico',
+    'oversized': 'Ampla com ombro caído'
+  };
+
   var NOMES_ESTAMPAS = {
-    'lisa': 'Lisa Street',
+    'lisa': 'Lisa Clássica',
     'listras-verticais': 'Listras Verticais',
     'listras-horizontais': 'Listras Horizontais',
-    'faixa-diagonal': 'Faixa Diagonal',
+    'faixa-diagonal': 'Faixa Transversal',
     'metade': 'Meio a Meio',
-    'gradiente': 'Degradê'
+    'gradiente': 'Degradê Esportivo',
+    'chevron': 'Chevron V',
+    'ondas': 'Ondas Dinâmicas',
+    'geometrica': 'Prisma Geométrico',
+    'raios': 'Raios Diagonais',
+    'xadrez': 'Xadrez Esportivo',
+    'pinstripes': 'Listras Finas'
   };
 
   function limitarEntradaTexto(inputEl, modelo) {
@@ -58,6 +78,7 @@
     var btnBaixar = d.getElementById('btn-baixar');
     var btnRestaurar = d.getElementById('btn-restaurar');
 
+    var gradeEstilos = d.getElementById('grade-estilos');
     var gradeEstampas = d.getElementById('grade-estampas');
     var gradePaletas = d.getElementById('grade-paletas');
 
@@ -86,29 +107,14 @@
 
     var inputCostasPosicao = d.getElementById('costas-posicao');
 
-    var rangeLogoEscala = d.getElementById('logo-escala');
-    var leituraLogoEscala = d.getElementById('leitura-logo-escala');
-    var rangeLogoX = d.getElementById('logo-x');
-    var rangeLogoY = d.getElementById('logo-y');
-    var botoesPosicaoLogo = d.querySelectorAll('[data-logo-preset]');
-    var checkMarcaDuda = d.getElementById('marca-duda-ativa');
-    var checkMarcaLiga = d.getElementById('marca-liga-ativa');
-    var botoesMarcaAlvo = d.querySelectorAll('[data-marca-alvo]');
-    // Qual logo os controles de tamanho/posição ajustam: 'logo' (Duda) ou 'logoLiga' (LFFSB)
-    var marcaAlvo = 'logo';
-
-    function marcaAtual() {
-      return design.frente[marcaAlvo];
-    }
-
     var botoesAba = d.querySelectorAll('[data-aba-alvo]');
     var paineisAba = d.querySelectorAll('[data-aba-painel]');
     var abaCorpo = typeof d.querySelector === 'function' ? d.querySelector('.camisa-aba-corpo') : null;
 
     var design = Modelo.carregar();
-    if (!design.frente.logo.ativo && design.frente.logoLiga.ativo) marcaAlvo = 'logoLiga';
     var lado = 'frente';
     var zoom = 1;
+    var cartoesEstilo = [];
     var miniaturas = [];
 
     function anunciar(msg) {
@@ -132,6 +138,41 @@
     preencherSelectFontes(selectCostasNomeFonte);
     preencherSelectFontes(selectCostasNumeroFonte);
 
+    function montarGradeEstilos() {
+      if (!gradeEstilos || !Array.isArray(Modelo.ESTILOS)) return;
+      gradeEstilos.innerHTML = '';
+      cartoesEstilo = [];
+
+      for (var i = 0; i < Modelo.ESTILOS.length; i += 1) {
+        (function (idEstilo) {
+          var btn = d.createElement('button');
+          btn.type = 'button';
+          btn.className = 'estilo-card';
+          btn.setAttribute('data-estilo-opcao', idEstilo);
+          btn.setAttribute('aria-pressed', 'false');
+
+          var titulo = d.createElement('span');
+          titulo.className = 'estilo-nome';
+          titulo.textContent = NOMES_ESTILOS[idEstilo] || idEstilo;
+
+          var desc = d.createElement('span');
+          desc.className = 'estilo-desc';
+          desc.textContent = DESCRICOES_ESTILOS[idEstilo] || '';
+
+          btn.appendChild(titulo);
+          btn.appendChild(desc);
+          btn.addEventListener('click', function () {
+            design.estilo = idEstilo;
+            aplicarAlteracao(true);
+            anunciar('Estilo alterado para ' + (NOMES_ESTILOS[idEstilo] || idEstilo) + '.');
+          });
+
+          gradeEstilos.appendChild(btn);
+          cartoesEstilo.push({ id: idEstilo, btn: btn });
+        })(Modelo.ESTILOS[i]);
+      }
+    }
+
     function montarGradeEstampas() {
       if (!gradeEstampas) return;
       gradeEstampas.innerHTML = '';
@@ -142,7 +183,7 @@
           var btn = d.createElement('button');
           btn.type = 'button';
           btn.className = 'estampa-card';
-          btn.dataset.estampaOpcao = idEstampa;
+          btn.setAttribute('data-estampa-opcao', idEstampa);
           btn.setAttribute('aria-pressed', 'false');
 
           var svgThumb = d.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -206,6 +247,15 @@
       }
     }
 
+    function atualizarEstilosUI() {
+      for (var i = 0; i < cartoesEstilo.length; i += 1) {
+        var item = cartoesEstilo[i];
+        var ativo = design.estilo === item.id;
+        item.btn.classList.toggle('ativo', ativo);
+        item.btn.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+      }
+    }
+
     function atualizarMiniaturas() {
       for (var i = 0; i < miniaturas.length; i += 1) {
         var item = miniaturas[i];
@@ -214,11 +264,12 @@
         item.btn.setAttribute('aria-pressed', ativo ? 'true' : 'false');
 
         var modeloThumb = Modelo.normalizar({
+          estilo: design.estilo,
           estampa: item.id,
           corBase: design.corBase,
           corDetalhe: design.corDetalhe,
           corGola: design.corGola,
-          frente: { texto: { valor: '' }, logo: { ativo: design.frente.logo.ativo, x: 68, y: 26, escala: 0.9 }, logoLiga: { ativo: design.frente.logoLiga.ativo, x: 32, y: 26, escala: 0.9 } }
+          frente: { texto: { valor: '' } }
         });
         Render.renderizar(item.svg, modeloThumb, 'frente');
       }
@@ -255,12 +306,14 @@
       }
       if (dicaPalcoEl) {
         dicaPalcoEl.textContent = lado === 'frente'
-          ? 'Dica: arraste os logos ou o texto na camisa (mouse ou toque).'
+          ? 'Dica: arraste o texto na frente da camisa para ajustar a posição (mouse ou toque).'
           : 'Visualizando as costas: ajuste nome, número e posição no painel.';
       }
     }
 
     function sincronizarInputsComDesign() {
+      atualizarEstilosUI();
+
       if (inputCorBase) inputCorBase.value = design.corBase;
       if (inputCorDetalhe) inputCorDetalhe.value = design.corDetalhe;
       if (inputCorGola) inputCorGola.value = design.corGola;
@@ -294,22 +347,6 @@
       if (inputCostasPosicao && inputCostasPosicao.value !== design.costas.posicao) {
         inputCostasPosicao.value = design.costas.posicao;
       }
-
-      if (checkMarcaDuda) checkMarcaDuda.checked = design.frente.logo.ativo;
-      if (checkMarcaLiga) checkMarcaLiga.checked = design.frente.logoLiga.ativo;
-      for (var mb = 0; mb < botoesMarcaAlvo.length; mb += 1) {
-        var alvoBtn = botoesMarcaAlvo[mb];
-        var chaveBtn = alvoBtn.dataset.marcaAlvo;
-        var sel = chaveBtn === marcaAlvo;
-        alvoBtn.classList.toggle('ativo', sel);
-        alvoBtn.setAttribute('aria-checked', sel ? 'true' : 'false');
-        alvoBtn.disabled = !design.frente[chaveBtn].ativo;
-      }
-      var marca = marcaAtual();
-      if (rangeLogoEscala) rangeLogoEscala.value = String(marca.escala);
-      if (leituraLogoEscala) leituraLogoEscala.textContent = Math.round(marca.escala * 100) + '%';
-      if (rangeLogoX) rangeLogoX.value = String(Math.round(marca.x));
-      if (rangeLogoY) rangeLogoY.value = String(Math.round(marca.y));
     }
 
     function aplicarAlteracao(atualizarThumbs) {
@@ -342,9 +379,6 @@
       }
       if (abaCorpo) {
         abaCorpo.scrollTop = 0;
-      }
-      if (nomeAba === 'logo') {
-        definirLado('frente');
       }
     }
 
@@ -476,70 +510,7 @@
       design.costas.posicao = limitarEntradaTexto(inputCostasPosicao, Modelo);
     });
 
-    if (rangeLogoEscala) {
-      rangeLogoEscala.addEventListener('input', function () {
-        definirLado('frente');
-        marcaAtual().escala = Number(rangeLogoEscala.value);
-        aplicarAlteracao(false);
-      });
-    }
-    if (rangeLogoX) {
-      rangeLogoX.addEventListener('input', function () {
-        definirLado('frente');
-        marcaAtual().x = Number(rangeLogoX.value);
-        aplicarAlteracao(false);
-      });
-    }
-    if (rangeLogoY) {
-      rangeLogoY.addEventListener('input', function () {
-        definirLado('frente');
-        marcaAtual().y = Number(rangeLogoY.value);
-        aplicarAlteracao(false);
-      });
-    }
-
-    for (var p = 0; p < botoesPosicaoLogo.length; p += 1) {
-      (function (btn) {
-        btn.addEventListener('click', function () {
-          definirLado('frente');
-          marcaAtual().x = Number(btn.dataset.logoX);
-          marcaAtual().y = Number(btn.dataset.logoY);
-          aplicarAlteracao(false);
-          anunciar('Posição do logo ajustada.');
-        });
-      })(botoesPosicaoLogo[p]);
-    }
-
-    function alternarMarca(chave, ativo) {
-      definirLado('frente');
-      design.frente[chave].ativo = ativo;
-      if (ativo) {
-        marcaAlvo = chave;
-      } else if (marcaAlvo === chave) {
-        var outra = chave === 'logo' ? 'logoLiga' : 'logo';
-        if (design.frente[outra].ativo) marcaAlvo = outra;
-      }
-      aplicarAlteracao(false);
-      anunciar((chave === 'logo' ? 'D da Duda' : 'Escudo LFFSB') + (ativo ? ' adicionado.' : ' removido.'));
-    }
-
-    if (checkMarcaDuda) {
-      checkMarcaDuda.addEventListener('change', function () { alternarMarca('logo', checkMarcaDuda.checked); });
-    }
-    if (checkMarcaLiga) {
-      checkMarcaLiga.addEventListener('change', function () { alternarMarca('logoLiga', checkMarcaLiga.checked); });
-    }
-    for (var ma = 0; ma < botoesMarcaAlvo.length; ma += 1) {
-      (function (btn) {
-        btn.addEventListener('click', function () {
-          marcaAlvo = btn.dataset.marcaAlvo;
-          definirLado('frente');
-          aplicarAlteracao(false);
-        });
-      })(botoesMarcaAlvo[ma]);
-    }
-
-    // Arrastar logos ou texto frontal via Pointer Events (mouse + toque)
+    // Arrastar apenas o texto frontal via Pointer Events (logos são fixas no peito)
     var arrasto = null;
 
     function eventoParaPercentual(evt) {
@@ -547,7 +518,7 @@
       if (!rect || !rect.width || !rect.height) return { x: 50, y: 50 };
       var svgX = ((evt.clientX - rect.left) / rect.width) * Render.VIEWBOX_W;
       var svgY = ((evt.clientY - rect.top) / rect.height) * Render.VIEWBOX_H;
-      return Render.svgParaPercentual(svgX, svgY);
+      return Render.svgParaPercentual(svgX, svgY, design.estilo);
     }
 
     svgEl.addEventListener('pointerdown', function (evt) {
@@ -555,20 +526,15 @@
       if (evt.pointerType === 'mouse' && evt.button !== 0) return;
 
       var alvo = evt.target && typeof evt.target.closest === 'function'
-        ? evt.target.closest('[data-arrastavel]')
+        ? evt.target.closest('[data-arrastavel="texto"]')
         : null;
       if (!alvo) return;
 
-      var tipo = alvo.getAttribute('data-arrastavel');
       var ponto = eventoParaPercentual(evt);
-      if (tipo === 'logo' || tipo === 'logoLiga') marcaAlvo = tipo;
-      var origem = tipo === 'texto' ? design.frente.texto : design.frente[tipo];
-
       arrasto = {
         pointerId: evt.pointerId,
-        tipo: tipo,
-        offsetX: origem.x - ponto.x,
-        offsetY: origem.y - ponto.y
+        offsetX: design.frente.texto.x - ponto.x,
+        offsetY: design.frente.texto.y - ponto.y
       };
 
       if (typeof evt.preventDefault === 'function') evt.preventDefault();
@@ -588,20 +554,13 @@
       var novoX = Math.min(100, Math.max(0, ponto.x + arrasto.offsetX));
       var novoY = Math.min(100, Math.max(0, ponto.y + arrasto.offsetY));
 
-      if (arrasto.tipo === 'texto') {
-        design.frente.texto.x = Math.round(novoX * 10) / 10;
-        design.frente.texto.y = Math.round(novoY * 10) / 10;
-      } else {
-        design.frente[arrasto.tipo].x = Math.round(novoX * 10) / 10;
-        design.frente[arrasto.tipo].y = Math.round(novoY * 10) / 10;
-      }
-
+      design.frente.texto.x = Math.round(novoX * 10) / 10;
+      design.frente.texto.y = Math.round(novoY * 10) / 10;
       aplicarAlteracao(false);
     });
 
     function finalizarArrasto(evt) {
       if (!arrasto || evt.pointerId !== arrasto.pointerId) return;
-      var tipoFinal = arrasto.tipo;
       arrasto = null;
       svgEl.classList.remove('arrastando');
       if (typeof svgEl.releasePointerCapture === 'function') {
@@ -611,7 +570,7 @@
           // Ignora caso já tenha sido liberado
         }
       }
-      anunciar(tipoFinal === 'texto' ? 'Texto reposicionado e salvo.' : 'Logo reposicionado e salvo.');
+      anunciar('Texto reposicionado e salvo.');
     }
 
     svgEl.addEventListener('pointerup', finalizarArrasto);
@@ -655,6 +614,7 @@
       });
     }
 
+    montarGradeEstilos();
     montarGradeEstampas();
     montarPaletas();
     ativarAba('design');
@@ -670,6 +630,8 @@
   }
 
   var api = {
+    NOMES_ESTILOS: NOMES_ESTILOS,
+    DESCRICOES_ESTILOS: DESCRICOES_ESTILOS,
     NOMES_ESTAMPAS: NOMES_ESTAMPAS,
     iniciar: iniciar
   };

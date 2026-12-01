@@ -22,7 +22,7 @@
         <div class="camisa-cabecalho">
           <div>
             <h1>Minha Camisa</h1>
-            <p>Edição street para usar no dia a dia: escolha estampa, cores, fontes, nome, posição e arraste os logos.</p>
+            <p>Escolha o estilo da modelagem, a estampa, as cores e personalize nome, número e texto. Escudos oficiais Duda e LFFSB fixos no peito.</p>
           </div>
           <div class="camisa-lado-switch" role="group" aria-label="Lado da camisa">
             <button id="btn-lado-frente" type="button" class="camisa-lado-btn ativo" aria-pressed="true">Frente</button>
@@ -48,7 +48,7 @@
               </div>
               <div class="camisa-palco-rodape">
                 <span id="camisa-lado-badge" class="camisa-lado-badge">Frente</span>
-                <p id="camisa-dica" class="camisa-dica">Dica: arraste o escudo ou o texto na camisa (mouse ou toque).</p>
+                <p id="camisa-dica" class="camisa-dica">Dica: arraste o texto na frente da camisa para ajustar a posição (mouse ou toque).</p>
               </div>
             </div>
           </div>
@@ -59,13 +59,19 @@
                 <button type="button" class="camisa-aba-btn ativo" role="tab" aria-selected="true" data-aba-alvo="design">Design</button>
                 <button type="button" class="camisa-aba-btn" role="tab" aria-selected="false" data-aba-alvo="cores">Cores</button>
                 <button type="button" class="camisa-aba-btn" role="tab" aria-selected="false" data-aba-alvo="texto">Texto</button>
-                <button type="button" class="camisa-aba-btn" role="tab" aria-selected="false" data-aba-alvo="logo">Logos</button>
               </div>
 
               <div class="camisa-aba-corpo">
                 <div role="tabpanel" data-aba-painel="design">
-                  <h2 class="camisa-painel-titulo">Escolha a estampa</h2>
-                  <div id="grade-estampas" class="grade-estampas"></div>
+                  <div class="camisa-painel-secao">
+                    <h2 class="camisa-painel-titulo">Estilo da camiseta</h2>
+                    <div id="grade-estilos" class="grade-estilos" role="group" aria-label="Estilo da camiseta"></div>
+                  </div>
+
+                  <div class="camisa-painel-secao">
+                    <h2 class="camisa-painel-titulo">Escolha a estampa</h2>
+                    <div id="grade-estampas" class="grade-estampas"></div>
+                  </div>
                 </div>
 
                 <div role="tabpanel" data-aba-painel="cores" hidden>
@@ -80,7 +86,7 @@
                         </div>
                       </div>
                       <div class="cor-linha">
-                        <label for="cor-detalhe">Cor de detalhe</label>
+                        <label for="cor-detalhe">Cor de detalhe (estampa e D)</label>
                         <div class="cor-controle">
                           <span id="leitura-cor-detalhe" class="cor-codigo"></span>
                           <input id="cor-detalhe" type="color">
@@ -183,67 +189,6 @@
                       <div class="campo">
                         <label for="costas-posicao">Posição em campo (texto livre, até 12 caracteres)</label>
                         <input id="costas-posicao" type="text" placeholder="Ex.: Atacante, Ala, Camisa 10">
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div role="tabpanel" data-aba-painel="logo" hidden>
-                  <h2 class="camisa-painel-titulo">Logos na camisa</h2>
-                  <div class="camisa-campos">
-                    <p>Use o D da Duda, o escudo da LFFSB ou os dois. Arraste cada logo direto na frente da camisa ou ajuste pelos controles abaixo.</p>
-
-                    <div class="marcas-escolha" role="group" aria-label="Logos visíveis">
-                      <label class="marca-opcao">
-                        <input id="marca-duda-ativa" type="checkbox">
-                        <span class="marca-opcao-visual">
-                          <span class="marca-opcao-img marca-opcao-img--duda"><img src="assets/logos/duda-d.png" alt=""></span>
-                          <span>D da Duda</span>
-                        </span>
-                      </label>
-                      <label class="marca-opcao">
-                        <input id="marca-liga-ativa" type="checkbox">
-                        <span class="marca-opcao-visual">
-                          <span class="marca-opcao-img"><img src="assets/logos/lffsb.png" alt=""></span>
-                          <span>Escudo LFFSB</span>
-                        </span>
-                      </label>
-                    </div>
-
-                    <div class="marca-alvo" role="radiogroup" aria-label="Logo que os controles ajustam">
-                      <span class="camisa-painel-titulo">Ajustando:</span>
-                      <button type="button" class="logo-preset-btn" role="radio" data-marca-alvo="logo">D da Duda</button>
-                      <button type="button" class="logo-preset-btn" role="radio" data-marca-alvo="logoLiga">LFFSB</button>
-                    </div>
-
-                    <div class="campo-range">
-                      <div class="campo-range-topo">
-                        <label for="logo-escala">Tamanho do logo</label>
-                        <span id="leitura-logo-escala" class="campo-range-valor">100%</span>
-                      </div>
-                      <input id="logo-escala" type="range" min="0.5" max="2" step="0.05">
-                    </div>
-
-                    <div class="campo-range">
-                      <div class="campo-range-topo">
-                        <label for="logo-x">Posição horizontal</label>
-                      </div>
-                      <input id="logo-x" type="range" min="0" max="100">
-                    </div>
-
-                    <div class="campo-range">
-                      <div class="campo-range-topo">
-                        <label for="logo-y">Posição vertical</label>
-                      </div>
-                      <input id="logo-y" type="range" min="0" max="100">
-                    </div>
-
-                    <div>
-                      <p class="camisa-painel-titulo">Atalhos de posição</p>
-                      <div class="logo-presets">
-                        <button type="button" class="logo-preset-btn" data-logo-preset data-logo-x="68" data-logo-y="26">Peito esquerdo</button>
-                        <button type="button" class="logo-preset-btn" data-logo-preset data-logo-x="50" data-logo-y="28">Centro</button>
-                        <button type="button" class="logo-preset-btn" data-logo-preset data-logo-x="32" data-logo-y="26">Peito direito</button>
                       </div>
                     </div>
                   </div>
