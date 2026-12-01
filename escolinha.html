@@ -6,10 +6,12 @@
   <title>A escolinha — Escola da Duda</title>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/home.css">
   <script src="js/conteudo.js"></script>
   <script src="js/core/storage.js"></script>
   <script src="js/core/tema.js"></script>
   <script src="js/core/header.js"></script>
+  <script src="js/core/home.js"></script>
   <script>Duda.Tema.aplicarTema();</script>
 </head>
 <body>
@@ -25,6 +27,14 @@
           <a class="btn btn-contorno" href="contato.html">Falar com a equipe</a>
         </div>
       </div>
+    </section>
+
+    <section class="secao secao-escolinha">
+      <div id="home-escolinha" class="container"></div>
+    </section>
+
+    <section class="secao secao-alternada secao-ideal">
+      <div id="home-idealizadora" class="container"></div>
     </section>
 
     <section class="secao">
@@ -64,12 +74,18 @@
 
   <footer class="rodape">
     <div class="container">
-      <p>Escola da Duda • Futebol Feminino</p>
+      <div class="rodape-marcas">
+        <img src="assets/logos/duda.png" alt="Escola da Duda" width="90" height="50">
+        <span class="rodape-sep" aria-hidden="true"></span>
+        <a href="https://www.lffsb.com.br/" target="_blank" rel="noopener"><img src="assets/logos/lffsb.png" alt="LFFSB — Liga de Futebol Feminino Sul Brasileira" width="56" height="56"></a>
+      </div>
+      <p>Escola da Duda • Futebol Feminino • Uma iniciativa LFFSB</p>
     </div>
   </footer>
 
   <script>
     Duda.Header.montarHeader(document, 'escolinha.html');
+    Duda.Home.montarHome(document);
     (function () {
       var alvo = document.getElementById('sobre-texto');
       var paragrafos = (Duda.Conteudo && Duda.Conteudo.escola && Duda.Conteudo.escola.sobre) || [];

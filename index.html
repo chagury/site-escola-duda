@@ -8,10 +8,13 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/quiz-banner.css">
   <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/home.css">
   <script src="js/conteudo.js"></script>
   <script src="js/core/storage.js"></script>
   <script src="js/core/tema.js"></script>
   <script src="js/core/header.js"></script>
+  <script src="js/core/carrossel.js"></script>
+  <script src="js/core/home.js"></script>
   <script>Duda.Tema.aplicarTema();</script>
 </head>
 <body>
@@ -19,6 +22,10 @@
 
   <main>
     <section id="quiz" class="quiz-banner" aria-label="Quiz de Classe">
+      <!-- Carrossel principal: para adicionar banners, crie novos .carrossel-slide dentro do trilho. -->
+      <div class="carrossel" data-carrossel data-intervalo="7000" aria-label="Destaques">
+        <div class="carrossel-trilho">
+          <div class="carrossel-slide">
       <div id="quiz-hero" class="quiz-hero">
         <div class="container">
           <div id="quiz-completo" class="quiz-grade">
@@ -28,26 +35,26 @@
               <p class="quiz-subtitulo">Entre em campo pelo banco de reservas, fale com o técnico e cada setor do time e finalize o cruzamento decisivo. Sua resposta define a identidade visual de todo o site.</p>
               <div class="quiz-acoes">
                 <button id="btn-iniciar-quiz" type="button" class="btn btn-primario quiz-cta-principal">Descubra sua classe</button>
-                <a class="btn btn-contorno" href="#conteudo">Explorar a escolinha</a>
+                <a class="btn btn-contorno" href="#escolinha">Conhecer a escolinha</a>
               </div>
             </div>
             <aside class="quiz-vitrine" aria-label="As quatro classes da Escola da Duda">
               <p class="quiz-vitrine-titulo">AS 4 CLASSES DA ESCOLINHA</p>
               <div class="quiz-classes-lista">
                 <div class="quiz-classe-selo">
-                  <strong>🧤 Paredão</strong>
+                  <strong>Paredão</strong>
                   <span>Goleira</span>
                 </div>
                 <div class="quiz-classe-selo">
-                  <strong>🛡️ Xerifa</strong>
+                  <strong>Xerifa</strong>
                   <span>Zagueira</span>
                 </div>
                 <div class="quiz-classe-selo">
-                  <strong>🎯 Maestra</strong>
+                  <strong>Maestra</strong>
                   <span>Meio-campista</span>
                 </div>
                 <div class="quiz-classe-selo">
-                  <strong>⚡ Artilheira</strong>
+                  <strong>Artilheira</strong>
                   <span>Atacante</span>
                 </div>
               </div>
@@ -64,6 +71,9 @@
               <button id="btn-refazer-quiz" type="button" class="btn btn-destaque">Refazer quiz</button>
               <a class="btn btn-contorno" href="camisa.html">Minha Camisa</a>
             </div>
+          </div>
+        </div>
+      </div>
           </div>
         </div>
       </div>
@@ -84,15 +94,23 @@
       </div>
     </section>
 
+    <section id="escolinha" class="secao secao-escolinha" aria-labelledby="escolinha-titulo">
+      <div id="home-escolinha" class="container"></div>
+    </section>
+
+    <section id="idealizadora" class="secao secao-alternada secao-ideal">
+      <div id="home-idealizadora" class="container"></div>
+    </section>
+
     <section id="conteudo" class="secao">
       <div class="container">
         <h2>Explore a Escola da Duda</h2>
         <p>Treinos de futebol feminino pensados para evoluir técnica, confiança e jogo coletivo.</p>
         <div class="grade-cards">
           <article class="card">
-            <h3>A escolinha</h3>
-            <p>Conheça nossa metodologia, nossa história e os valores que guiam cada treino.</p>
-            <a class="btn btn-contorno" href="escolinha.html">Saiba mais</a>
+            <h3>Minha Camisa</h3>
+            <p>Monte sua camisa com o D da Duda, o escudo da LFFSB, seu nome e número.</p>
+            <a class="btn btn-contorno" href="camisa.html">Criar camisa</a>
           </article>
           <article class="card">
             <h3>Agendar aula</h3>
@@ -101,7 +119,7 @@
           </article>
           <article class="card">
             <h3>Outros Projetos</h3>
-            <p>Acompanhe ligas parceiras como a LFFSB, festivais e clínicas especiais.</p>
+            <p>Conheça a LFFSB e o projeto social ABC da Bola com as Meninas.</p>
             <a class="btn btn-contorno" href="projetos.html">Ver projetos</a>
           </article>
         </div>
@@ -111,7 +129,12 @@
 
   <footer class="rodape">
     <div class="container">
-      <p>Escola da Duda • Futebol Feminino</p>
+      <div class="rodape-marcas">
+        <img src="assets/logos/duda.png" alt="Escola da Duda" width="90" height="50">
+        <span class="rodape-sep" aria-hidden="true"></span>
+        <a href="https://www.lffsb.com.br/" target="_blank" rel="noopener"><img src="assets/logos/lffsb.png" alt="LFFSB — Liga de Futebol Feminino Sul Brasileira" width="56" height="56"></a>
+      </div>
+      <p>Escola da Duda • Futebol Feminino • Uma iniciativa LFFSB</p>
     </div>
   </footer>
 
@@ -123,6 +146,8 @@
   <script src="js/game/main.js"></script>
   <script>
     Duda.Header.montarHeader(document, 'index.html');
+    Duda.Home.montarHome(document);
+    Duda.Carrossel.montarTodos(document);
     Duda.Game.montarBanner(document);
   </script>
 </body>

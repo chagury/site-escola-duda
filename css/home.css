@@ -1,0 +1,298 @@
+/* ===== Página inicial: escolinha + idealizadora ===== */
+
+.carrossel:not(.carrossel--unico) .quiz-hero {
+  padding-bottom: 5rem;
+}
+
+/* ---- Números de destaque ---- */
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: 1rem;
+  overflow: hidden;
+  background-color: var(--cor-borda);
+}
+
+.numero {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  padding: 1.35rem 1rem;
+  background-color: var(--cor-fundo-card);
+  text-align: center;
+}
+
+.numero-valor {
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  line-height: 1;
+  color: var(--cor-destaque);
+}
+
+.numero-rotulo {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--cor-texto-suave);
+}
+
+/* ---- Lista com marcador ---- */
+.lista-check {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.lista-check li {
+  position: relative;
+  padding-left: 1.85rem;
+  color: var(--cor-texto);
+}
+
+.lista-check li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.32em;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 9999px;
+  background-color: var(--cor-primaria);
+  box-shadow: inset 0 0 0 4px var(--cor-fundo-card);
+  border: 2px solid var(--cor-primaria);
+}
+
+.lista-check--2col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 2rem;
+  margin-bottom: 1.75rem;
+}
+
+/* ---- Escolinha ---- */
+.secao-escolinha {
+  padding-block: 5rem;
+  background:
+    linear-gradient(180deg, var(--cor-fundo) 0%, var(--cor-fundo-2) 100%);
+}
+
+.escolinha-topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+
+.escolinha-intro {
+  font-size: 1.15rem;
+  max-width: 58ch;
+}
+
+.escolinha-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3.5rem;
+}
+
+.bloco {
+  padding: 2rem;
+  border-radius: 1rem;
+  border: 1px solid var(--cor-borda);
+  background-color: var(--cor-fundo-card);
+}
+
+.bloco h3 {
+  margin-bottom: 1.25rem;
+}
+
+.bloco-metodologia {
+  border-top: 4px solid var(--cor-primaria);
+}
+
+.momentos-topo {
+  margin-bottom: 1.5rem;
+}
+
+.momentos-topo h3 {
+  font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+  text-transform: uppercase;
+}
+
+.momentos {
+  list-style: none;
+  margin: 0 0 3rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.momento {
+  position: relative;
+  padding: 1.6rem 1.35rem 1.4rem;
+  border-radius: 1rem;
+  border: 1px solid var(--cor-borda);
+  background-color: var(--cor-fundo);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.momento:hover {
+  border-color: var(--cor-destaque);
+  transform: translateY(-3px);
+}
+
+.momento-num {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 2.25rem;
+  line-height: 1;
+  color: var(--cor-primaria);
+}
+
+.momento h4 {
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 1rem;
+}
+
+.momento-rotulo {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cor-destaque);
+}
+
+.momento-lista {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.92rem;
+  color: var(--cor-texto);
+}
+
+.momento-lista--sub {
+  color: var(--cor-texto-suave);
+}
+
+.escolinha-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.escolinha-rodape .ods {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 0.92rem;
+}
+
+.escolinha-rodape .acoes-linha {
+  margin-top: 0;
+}
+
+/* ---- Idealizadora ---- */
+.secao-ideal {
+  padding-block: 5rem;
+}
+
+.ideal-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 3.5rem;
+}
+
+.ideal-selo {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: center;
+  padding: 2.5rem 2rem 2rem;
+  border-radius: 1.5rem;
+  background-color: var(--cor-fundo-card);
+  border: 1px solid var(--cor-borda);
+  transition: background-color 0.5s ease, border-color 0.4s ease;
+}
+
+.ideal-logo {
+  width: min(220px, 60%);
+  height: auto;
+}
+
+.ideal-selo .numeros {
+  width: 100%;
+}
+
+.ideal-selo .numero {
+  padding: 1rem 0.5rem;
+  background-color: var(--cor-fundo);
+}
+
+.ideal-apelido {
+  color: var(--cor-destaque);
+}
+
+.ideal-texto h3 {
+  margin-top: 1.75rem;
+  margin-bottom: 1rem;
+}
+
+/* ---- Responsivo ---- */
+@media (max-width: 1024px) {
+  .momentos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .escolinha-topo,
+  .escolinha-grade,
+  .ideal-grade {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .secao-escolinha,
+  .secao-ideal {
+    padding-block: 3.5rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .momentos,
+  .lista-check--2col {
+    grid-template-columns: 1fr;
+  }
+
+  .numero-rotulo {
+    font-size: 0.75rem;
+  }
+
+  .bloco {
+    padding: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .momento,
+  .ideal-selo {
+    transition: none;
+  }
+}
