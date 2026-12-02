@@ -4,20 +4,25 @@ SITE DA ESCOLA DA DUDA — GUIA RÁPIDO
 COMO ABRIR O SITE
 -----------------
 1. Dê um duplo clique no arquivo "index.html" para abrir no navegador (Chrome, Edge ou Firefox).
-2. O site funciona normalmente mesmo sem internet.
+2. O site funciona normalmente mesmo sem internet (todas as ilustrações, fotos e notícias estão salvas localmente em "assets/").
 3. Mantenha todas as pastas juntas ("assets", "css" e "js") no mesmo lugar do "index.html".
 
-COMO EDITAR TEXTOS, HORÁRIOS E CONTATOS
----------------------------------------
-1. Abra a pasta "js" e clique com o botão direito no arquivo "conteudo.js".
-2. Escolha "Abrir com" -> "Bloco de Notas" (ou outro editor de texto simples).
-3. Altere os textos entre aspas (procure pelos comentários "// TODO dona:" para ver o que atualizar: WhatsApp, endereço, horários, e-mail, dados da escolinha e da idealizadora).
-4. Salve o arquivo e recarregue a página no navegador (F5).
+PÁGINAS DO SITE
+---------------
+- index.html      -> Página principal (Quiz/Minigame + Banner A Escolinha meio a meio, Metodologia, Unidades e Idealizadora)
+- inscricoes.html -> Inscrições na Escola da Duda (diferenciais, contatos e formulário)
+- noticias.html   -> Notícias oficiais da Escola da Duda com fotos e leitura completa
+- camisa.html     -> Customizador interativo "Minha Camisa"
+- contato.html    -> Canais oficiais de atendimento
 
-COMO CUSTOMIZAR CORES E ADICIONAR BANNERS NO CARROSSEL
-------------------------------------------------------
-- Paleta de cores: abra "css/tokens.css" e edite as variáveis "--cor-marca-*" e "--cor-*" no bloco ":root" (todas as cores do site e do minigame são centralizadas ali).
-- Carrossel principal: em "index.html", dentro de `<div class="carrossel-trilho">`, adicione novos blocos `<div class="carrossel-slide">...</div>` — as setas e indicadores aparecem automaticamente quando houver 2 ou mais slides.
-- Logos oficiais: ficam em "assets/logos/" ("duda.png", "duda-d.png" e "lffsb.png").
+COMO EDITAR TEXTOS, UNIDADES, NOTÍCIAS E CONTATOS
+-------------------------------------------------
+1. Abra a pasta "js" e edite o arquivo "conteudo.js".
+2. Altere os textos entre aspas (unidades, horários, diferenciais de inscrição, notícias ou contatos).
+3. Salve o arquivo e recarregue a página no navegador (F5).
 
-Nota: os links externos (WhatsApp e Instagram) precisam de internet quando forem clicados.
+COMO CUSTOMIZAR PALETAS DE PERFIL E ILUSTRAÇÕES
+-----------------------------------------------
+- Paletas dos 5 perfis ("uniao", "diversao", "competitiva", "exploradora" e "sonho"): abra "css/tokens.css" e edite os blocos ":root" e ":root[data-profile=...]".
+- Ilustrações do banner: ficam em "assets/banners/" ("00_home.png" e "01" a "05" para cada perfil).
+- Perguntas do quiz: ficam em "js/quiz/perguntas.js".
