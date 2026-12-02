@@ -18,14 +18,21 @@
   <main>
     <section class="secao secao-alternada">
       <div class="container">
+        <p class="eyebrow">FALE COM A GENTE</p>
         <h1>Contato</h1>
-        <p>Fale com a gente para tirar dúvidas sobre turmas, horários e aulas experimentais.</p>
+        <p>Tire dúvidas sobre unidades, faixas etárias, horários de treino e inscrições na Escola da Duda.</p>
 
         <div class="grade-cards">
           <article class="card">
-            <h3>WhatsApp</h3>
-            <p>Atendimento rápido para agendamentos e informações de matrícula.</p>
+            <h3>WhatsApp Oficial</h3>
+            <p id="contato-telefone"></p>
             <a id="contato-whatsapp" class="btn btn-primario" href="#" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
+          </article>
+
+          <article class="card">
+            <h3>E-mail</h3>
+            <p>Atendimento institucional da Liga e da Escola da Duda.</p>
+            <a id="contato-email" class="btn btn-contorno" href="#"></a>
           </article>
 
           <article class="card">
@@ -35,9 +42,10 @@
           </article>
 
           <article class="card">
-            <h3>Endereço e Horários</h3>
+            <h3>Unidades em Porto Alegre</h3>
             <p id="contato-endereco"></p>
             <p id="contato-horarios"></p>
+            <a class="btn btn-contorno" href="index.html#unidades">Ver horários detalhados</a>
           </article>
         </div>
       </div>
@@ -47,11 +55,11 @@
   <footer class="rodape">
     <div class="container">
       <div class="rodape-marcas">
-        <img src="assets/logos/duda.png" alt="Escola da Duda" width="90" height="50">
+        <img src="assets/logos/duda-petroleo.png" alt="Escola da Duda" width="90" height="50">
         <span class="rodape-sep" aria-hidden="true"></span>
-        <a href="https://www.lffsb.com.br/" target="_blank" rel="noopener"><img src="assets/logos/lffsb.png" alt="LFFSB — Liga de Futebol Feminino Sul Brasileira" width="56" height="56"></a>
+        <a href="https://www.lffsb.com.br/" target="_blank" rel="noopener noreferrer"><img src="assets/logos/lffsb.png" alt="LFFSB — Liga de Futebol Feminino Sul Brasileira" width="56" height="56"></a>
       </div>
-      <p>Escola da Duda • Futebol Feminino • Uma iniciativa LFFSB</p>
+      <p>Escola da Duda • Futebol Feminino • Uma iniciativa LFFSB • (51) 99981-3693</p>
     </div>
   </footer>
 
@@ -60,11 +68,16 @@
     (function () {
       var escola = Duda.Conteudo.escola;
       var waEl = document.getElementById('contato-whatsapp');
+      var telEl = document.getElementById('contato-telefone');
+      var emailEl = document.getElementById('contato-email');
       var igEl = document.getElementById('contato-instagram');
       var endEl = document.getElementById('contato-endereco');
       var horEl = document.getElementById('contato-horarios');
 
       waEl.href = Duda.Header.linkWhatsApp(escola.whatsapp);
+      telEl.textContent = 'Atendimento rápido: ' + (escola.telefoneExibicao || escola.whatsapp);
+      emailEl.href = 'mailto:' + escola.email;
+      emailEl.textContent = escola.email;
       igEl.href = escola.instagram;
       igEl.textContent = escola.instagramHandle;
       endEl.textContent = escola.endereco;
