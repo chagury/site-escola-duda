@@ -24,51 +24,19 @@
 }
 
 @font-face {
-  font-family: 'Cinzel';
+  font-family: 'Playwrite US Trad';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../assets/fonts/cinzel-400.woff2') format('woff2');
+  src: url('../assets/fonts/playwrite-us-trad-400.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Cinzel';
+  font-family: 'Clear Sans';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('../assets/fonts/cinzel-700.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Bebas Neue';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../assets/fonts/bebas-neue-400.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Permanent Marker';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../assets/fonts/permanent-marker-400.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Oswald';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../assets/fonts/oswald-400.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Oswald';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('../assets/fonts/oswald-700.woff2') format('woff2');
+  src: url('../assets/fonts/clear-sans-700.woff2') format('woff2');
 }
 
 @font-face {
@@ -80,81 +48,100 @@
 }
 
 :root {
-  /* ===== Cores da marca (edite aqui — TODO dona: paleta oficial ainda em definição) ===== */
-  --cor-marca-verde: #1f4d33;       /* verde Escola da Duda */
-  --cor-marca-verde-escuro: #0e2419;
-  --cor-marca-teal: #2c838c;        /* teal LFFSB */
-  --cor-marca-teal-claro: #6fd0c3;  /* bola do escudo LFFSB */
-  --cor-marca-branco: #f3f8f4;
+  /* ===== Identidade compartilhada e tema padrão (Paletas e Perfis do Quiz) ===== */
+  --brand: #014054;
+  --text-primary: #014054;
+  --text-secondary: #435C66;
+  --neutral-surface: #FDF9F5;
+  --on-cta: #FFFFFF;
+  --page-bg: #F6F8F6;
+  --surface: #FDF9F5;
+  --profile: #B4E1D8;
+  --accent: #46B8A4;
+  --border-decorative: #79C5B7;
+  --cta: #014054;
+  --cta-hover: #072D39;
 
-  /* ===== Tokens semânticos usados pelo site ===== */
-  --cor-fundo: var(--cor-marca-verde-escuro);
-  --cor-fundo-2: #143222;
-  --cor-fundo-card: #1b4030;
-  --cor-texto: var(--cor-marca-branco);
-  --cor-texto-suave: #b5cdbf;
-  --cor-primaria: var(--cor-marca-teal);
-  --cor-primaria-texto: #ffffff;
-  --cor-destaque: var(--cor-marca-teal-claro);
-  --cor-borda: #2b5a43;
+  /* ===== Cores institucionais auxiliares ===== */
+  --cor-marca-verde: #1f4d33;
+  --cor-marca-teal: #2c838c;
+  --cor-marca-branco: #FFFFFF;
+
+  /* ===== Tokens semânticos modulares usados pelos componentes do site ===== */
+  --cor-fundo: var(--page-bg);
+  --cor-fundo-2: var(--surface);
+  --cor-fundo-card: var(--neutral-surface);
+  --cor-perfil: var(--profile);
+  --cor-texto: var(--text-primary);
+  --cor-texto-suave: var(--text-secondary);
+  --cor-primaria: var(--cta);
+  --cor-primaria-hover: var(--cta-hover);
+  --cor-primaria-texto: var(--on-cta);
+  --cor-destaque: var(--cta);
+  --cor-grafismo: var(--accent);
+  --cor-borda: var(--border-decorative);
+  --cor-sombra: rgba(1, 64, 84, 0.12);
 
   --fonte-titulo: 'Prometo', 'Trebuchet MS', system-ui, sans-serif;
   --fonte-corpo: 'Prometo', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --fonte-pixel: 'Press Start 2P', 'Courier New', monospace;
 
-  /* ===== Minigame (sem preto: tudo em verde escuro) ===== */
+  /* ===== Minigame (ancorado em verde escuro, sem preto puro) ===== */
   --cor-jogo-fundo: #0f2e1f;
-  --cor-jogo-fundo-2: #163d2a;     /* hover / realce dentro das caixas */
-  --cor-jogo-palco: #0a2015;       /* fundo do banner enquanto o jogo roda */
+  --cor-jogo-fundo-2: #163d2a;
+  --cor-jogo-palco: #0a2015;
   --cor-jogo-borda: #e9f5ee;
   --cor-jogo-texto: #f3f8f4;
+  --cor-jogo-destaque: #f1dca1;
   --jogo-fade: 0.6s;
 }
 
-[data-classe="paredao"] {
-  --cor-fundo: #071e1a;
-  --cor-fundo-2: #0d2e28;
-  --cor-fundo-card: #133e36;
-  --cor-texto: #eefaf6;
-  --cor-texto-suave: #a6d1c5;
-  --cor-primaria: #18a974;
-  --cor-primaria-texto: #04150f;
-  --cor-destaque: #f2c94c;
-  --cor-borda: #245c50;
+:root[data-profile="uniao"] {
+  --page-bg: #F1FAF7;
+  --surface: #DDEFEA;
+  --profile: #B4E1D8;
+  --accent: #46B8A4;
+  --border-decorative: #79C5B7;
+  --cta: #176B5C;
+  --cta-hover: #0E5347;
 }
 
-[data-classe="xerifa"] {
-  --cor-fundo: #1f0a12;
-  --cor-fundo-2: #30101c;
-  --cor-fundo-card: #3f1625;
-  --cor-texto: #fbf2f4;
-  --cor-texto-suave: #d6b1bd;
-  --cor-primaria: #c93b5b;
-  --cor-primaria-texto: #ffffff;
-  --cor-destaque: #f0b95b;
-  --cor-borda: #61263b;
+:root[data-profile="diversao"] {
+  --page-bg: #FFFBEC;
+  --surface: #FAF0CE;
+  --profile: #F1DCA1;
+  --accent: #EBC24B;
+  --border-decorative: #D5AB38;
+  --cta: #805707;
+  --cta-hover: #654202;
 }
 
-[data-classe="maestra"] {
-  --cor-fundo: #140d29;
-  --cor-fundo-2: #1f1540;
-  --cor-fundo-card: #291d54;
-  --cor-texto: #f5f2fc;
-  --cor-texto-suave: #c2b6e3;
-  --cor-primaria: #8b5cf6;
-  --cor-primaria-texto: #ffffff;
-  --cor-destaque: #38bdf8;
-  --cor-borda: #463385;
+:root[data-profile="competitiva"] {
+  --page-bg: #FFF5ED;
+  --surface: #FBE0CC;
+  --profile: #F1A46C;
+  --accent: #E87B3F;
+  --border-decorative: #D99465;
+  --cta: #9B3E16;
+  --cta-hover: #773010;
 }
 
-[data-classe="artilheira"] {
-  --cor-fundo: #1a0f0a;
-  --cor-fundo-2: #291810;
-  --cor-fundo-card: #382116;
-  --cor-texto: #fcf5f0;
-  --cor-texto-suave: #d9beaf;
-  --cor-primaria: #f26419;
-  --cor-primaria-texto: #140802;
-  --cor-destaque: #ffd166;
-  --cor-borda: #5e3624;
+:root[data-profile="exploradora"] {
+  --page-bg: #F0F8FC;
+  --surface: #DCECF5;
+  --profile: #B4D7E8;
+  --accent: #55A6D0;
+  --border-decorative: #7BB6D2;
+  --cta: #1A6085;
+  --cta-hover: #124967;
+}
+
+:root[data-profile="sonho"] {
+  --page-bg: #F7FAEF;
+  --surface: #EEF4D9;
+  --profile: #D9E8AF;
+  --accent: #A6C85A;
+  --border-decorative: #A4BE68;
+  --cta: #4D681D;
+  --cta-hover: #394F13;
 }
