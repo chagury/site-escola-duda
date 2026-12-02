@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  var CLASSES_FALLBACK = ['paredao', 'xerifa', 'maestra', 'artilheira'];
+  var PERFIS_FALLBACK = ['uniao', 'diversao', 'competitiva', 'exploradora', 'sonho'];
 
   var ETAPAS = [
     'banco',
@@ -10,6 +10,7 @@
     'zaga',
     'meio',
     'ataque',
+    'ponta',
     'cruzamento',
     'gol',
     'resultado'
@@ -30,67 +31,77 @@
       destinoJogadora: { x: 154, y: 644 },
       alvo: { x: 184, y: 626, raio: 38 },
       cameraY: 500,
-      dica: '* Você está no banco! Clique na seta para falar com o Técnico.'
+      dica: '* Você está no banco! Clique na seta para falar com a Treinadora.'
     },
     tecnico: {
       etapa: 'tecnico',
-      nome: 'Técnico',
+      nome: 'Treinadora',
       sprite: 'tecnico',
       posicaoNpc: { x: 184, y: 640 },
       destinoJogadora: { x: 154, y: 644 },
       alvo: { x: 184, y: 626, raio: 38 },
-      cameraY: 424,
-      dica: '* O Técnico chamou você para a conversa tática.'
+      cameraY: 428,
+      dica: '* A Treinadora chamou você para começar o treino!'
     },
     goleiro: {
       etapa: 'goleiro',
       nome: 'Goleira',
       sprite: 'goleira',
-      posicaoNpc: { x: 160, y: 476 },
-      destinoJogadora: { x: 130, y: 480 },
-      alvo: { x: 160, y: 462, raio: 38 },
-      cameraY: 360,
-      dica: '* O Técnico mandou você ir falar com a Goleira!'
+      posicaoNpc: { x: 160, y: 492 },
+      destinoJogadora: { x: 130, y: 496 },
+      alvo: { x: 160, y: 478, raio: 38 },
+      cameraY: 368,
+      dica: '* Agora suba até a área para conversar com a Goleira!'
     },
     zaga: {
       etapa: 'zaga',
       nome: 'Zagueira',
       sprite: 'zagueira',
-      posicaoNpc: { x: 94, y: 382 },
-      destinoJogadora: { x: 124, y: 386 },
-      alvo: { x: 94, y: 368, raio: 38 },
-      cameraY: 270,
-      dica: '* Agora suba para conversar com a Zagueira!'
+      posicaoNpc: { x: 94, y: 398 },
+      destinoJogadora: { x: 124, y: 402 },
+      alvo: { x: 94, y: 384, raio: 38 },
+      cameraY: 282,
+      dica: '* Boa! Avance pela defesa e fale com a Zagueira.'
     },
     meio: {
       etapa: 'meio',
       nome: 'Meio-campo',
       sprite: 'meia',
-      posicaoNpc: { x: 224, y: 294 },
-      destinoJogadora: { x: 194, y: 298 },
-      alvo: { x: 224, y: 280, raio: 38 },
-      cameraY: 180,
-      dica: '* Avance para o círculo central e fale com a Maestra!'
+      posicaoNpc: { x: 224, y: 308 },
+      destinoJogadora: { x: 194, y: 312 },
+      alvo: { x: 224, y: 294, raio: 38 },
+      cameraY: 192,
+      dica: '* Siga para o círculo central e converse com a Meio-campista!'
     },
     ataque: {
       etapa: 'ataque',
-      nome: 'Ataque',
+      nome: 'Atacante',
       sprite: 'atacante',
-      posicaoNpc: { x: 118, y: 198 },
-      destinoJogadora: { x: 148, y: 202 },
-      alvo: { x: 118, y: 184, raio: 38 },
-      cameraY: 85,
-      dica: '* Hora do ataque! Corra até a Atacante.'
+      posicaoNpc: { x: 112, y: 214 },
+      destinoJogadora: { x: 142, y: 218 },
+      alvo: { x: 112, y: 200, raio: 38 },
+      cameraY: 102,
+      dica: '* Chegando no ataque! Clique na seta para falar com a Atacante.'
+    },
+    ponta: {
+      etapa: 'ponta',
+      nome: 'Ponta Direita',
+      sprite: 'meia',
+      posicaoNpc: { x: 266, y: 144 },
+      destinoJogadora: { x: 228, y: 150 },
+      alvo: { x: 266, y: 130, raio: 38 },
+      cameraY: 20,
+      dica: '* Última conversa antes do chute! Vá até a companheira na ponta direita.'
     },
     cruzamento: {
       etapa: 'cruzamento',
       nome: 'Cruzamento',
       sprite: 'bola',
-      destinoJogadora: { x: 148, y: 128 },
-      origemBola: { x: 268, y: 136 },
-      alvoBola: { x: 170, y: 114, raio: 36 },
+      destinoJogadora: { x: 152, y: 128 },
+      origemBola: { x: 256, y: 140 },
+      alvoBola: { x: 168, y: 114, raio: 36 },
       cameraY: 0,
-      dica: '* Ataque rápido! Correndo para a área...'
+      dica: '* Ela vai cruzar na área! Correndo para finalizar...'
     },
     gol: {
       etapa: 'gol',
@@ -98,13 +109,13 @@
       sprite: 'gol',
       alvoRede: { x: 142, y: 48 },
       cameraY: 0,
-      dica: '* GOOOOOL! Que finalização decisiva!'
+      dica: '* GOOOOOL! Que jogada incrível!'
     },
     resultado: {
       etapa: 'resultado',
       nome: 'Resultado',
       cameraY: 0,
-      dica: '* Partida encerrada! Veja sua classe em campo.'
+      dica: '* Fim do quiz! Escolha o jeito de jogar que tem mais a sua cara.'
     }
   };
 
@@ -144,12 +155,12 @@
     return null;
   }
 
-  function classeValida(id) {
+  function perfilValido(id) {
     var tema = obterTema();
-    if (tema && typeof tema.classeValida === 'function') {
-      return tema.classeValida(id);
+    if (tema && typeof tema.perfilValido === 'function') {
+      return tema.perfilValido(id);
     }
-    return typeof id === 'string' && CLASSES_FALLBACK.indexOf(id) !== -1;
+    return typeof id === 'string' && PERFIS_FALLBACK.indexOf(id) !== -1;
   }
 
   function proximaEtapa(etapa) {
@@ -172,12 +183,12 @@
     };
   }
 
-  function responder(estado, classe) {
+  function responder(estado, perfil) {
     var base = estado && typeof estado === 'object' ? estado : criarEstado();
     var respostasAtuais = Array.isArray(base.respostas) ? base.respostas.slice() : [];
     var etapaAtual = ETAPAS.indexOf(base.etapa) !== -1 ? base.etapa : 'banco';
 
-    if (!classeValida(classe)) {
+    if (!perfilValido(perfil)) {
       return {
         etapa: etapaAtual,
         respostas: respostasAtuais,
@@ -188,7 +199,7 @@
     var proxima = proximaEtapa(etapaAtual);
     return {
       etapa: proxima,
-      respostas: respostasAtuais.concat([classe]),
+      respostas: respostasAtuais.concat([perfil]),
       cameraY: cameraParaEtapa(proxima)
     };
   }
@@ -207,22 +218,48 @@
     return null;
   }
 
-  function calcularResultado(respostas) {
-    var pontuacao = obterPontuacao();
-    var id = pontuacao && typeof pontuacao.calcularClasse === 'function'
-      ? pontuacao.calcularClasse(respostas)
-      : 'artilheira';
-    var tema = obterTema();
-    var classes = tema && Array.isArray(tema.CLASSES) ? tema.CLASSES : [];
-
-    for (var i = 0; i < classes.length; i += 1) {
-      if (classes[i].id === id) return classes[i];
+  function buscarInfoPerfil(tema, id) {
+    var perfis = tema && Array.isArray(tema.PERFIS) ? tema.PERFIS : [];
+    for (var i = 0; i < perfis.length; i += 1) {
+      if (perfis[i].id === id) return perfis[i];
     }
     return {
       id: id,
       nome: id,
-      posicao: '',
-      descricao: ''
+      motivacao: '',
+      tituloResultado: '',
+      resumoCurto: '',
+      descricao: '',
+      imagemBanner: 'assets/banners/00_home.png',
+      corPerfil: '#B4E1D8',
+      corDestaque: '#46B8A4',
+      corCta: '#014054'
+    };
+  }
+
+  function calcularOpcoesResultado(respostas) {
+    var pontuacao = obterPontuacao();
+    var tema = obterTema();
+    var afinidades = pontuacao && typeof pontuacao.calcularAfinidades === 'function'
+      ? pontuacao.calcularAfinidades(respostas)
+      : { opcoes: ['uniao', 'diversao'], placar: {}, empateTopo: true };
+
+    var empateTopo = Boolean(afinidades.empateTopo);
+    var perfis = afinidades.opcoes.map(function (id, idx) {
+      var base = buscarInfoPerfil(tema, id);
+      var selo = empateTopo
+        ? 'Combina com você'
+        : (idx === 0 ? 'Mais combina com você' : 'Também combina com você');
+      return Object.assign({}, base, {
+        pontos: (afinidades.placar && afinidades.placar[id]) || 0,
+        seloAfinidade: selo
+      });
+    });
+
+    return {
+      perfis: perfis,
+      empateTopo: empateTopo,
+      placar: afinidades.placar || {}
     };
   }
 
@@ -235,7 +272,7 @@
     responder: responder,
     obterEstacao: obterEstacao,
     obterPergunta: obterPergunta,
-    calcularResultado: calcularResultado
+    calcularOpcoesResultado: calcularOpcoesResultado
   };
 
   root.Duda = root.Duda || {};

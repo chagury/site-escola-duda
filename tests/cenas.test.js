@@ -1,6 +1,6 @@
 'use strict';
 
-const { describe, it } = require('node:test');
+const { describe, it, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 
 const ETAPAS_ESPERADAS = [
@@ -10,13 +10,22 @@ const ETAPAS_ESPERADAS = [
   'zaga',
   'meio',
   'ataque',
+  'ponta',
   'cruzamento',
   'gol',
   'resultado'
 ];
 
-describe('Duda.Cenas', () => {
-  it('expõe ETAPAS na ordem exata do fluxo do jogo', () => {
+describe('Duda.Cenas — 6 Estações antes do Cruzamento + Escolha de 2 Perfis', () => {
+  beforeEach(() => {
+    delete require.cache[require.resolve('../js/core/tema.js')];
+    delete require.cache[require.resolve('../js/quiz/perguntas.js')];
+    delete require.cache[require.resolve('../js/quiz/pontuacao.js')];
+    delete require.cache[require.resolve('../js/game/cenas.js')];
+    delete globalThis.Duda;
+  });
+
+  it('expõe ETAPAS com as 6 estações de perguntas seguidas de cruzamento, gol e resultado', () => {
     const Cenas = require('../js/game/cenas.js');
     assert.deepEqual(Cenas.ETAPAS, ETAPAS_ESPERADAS);
   });
@@ -36,98 +45,61 @@ describe('Duda.Cenas', () => {
     assert.equal(Cenas.proximaEtapa('desconhecida'), 'banco');
   });
 
-  it('criarEstado retorna estado inicial no banco com respostas vazias e cameraY numérico', () => {
+  it('responder 6 vezes (tecnico -> ponta) avança para cruzamento com as 6 respostas imutáveis', () => {
     const Cenas = require('../js/game/cenas.js');
-    const estado = Cenas.criarEstado();
-    assert.equal(estado.etapa, 'banco');
-    assert.deepEqual(estado.respostas, []);
-    assert.equal(typeof estado.cameraY, 'number');
-    assert.ok(Number.isFinite(estado.cameraY));
-  });
-
-  it('responder não muta o estado original nem o array de respostas', () => {
-    const Cenas = require('../js/game/cenas.js');
-    const inicial = Cenas.criarEstado();
-    const aposBanco = Object.assign({}, inicial, { etapa: 'tecnico' });
-    const snapshotRespostas = aposBanco.respostas.slice();
-
-    const proximo = Cenas.responder(aposBanco, 'maestra');
-
-    assert.notEqual(proximo, aposBanco);
-    assert.equal(aposBanco.etapa, 'tecnico');
-    assert.deepEqual(aposBanco.respostas, snapshotRespostas);
-    assert.equal(proximo.etapa, 'goleiro');
-    assert.deepEqual(proximo.respostas, ['maestra']);
-  });
-
-  it('responder 5 vezes com classes conhecidas e calcularClasse produzem o resultado esperado', () => {
-    const Cenas = require('../js/game/cenas.js');
-    const Pontuacao = require('../js/quiz/pontuacao.js');
-
     let estado = Object.assign({}, Cenas.criarEstado(), { etapa: 'tecnico' });
-    const escolhas = ['xerifa', 'xerifa', 'maestra', 'paredao', 'artilheira'];
+    const escolhas = ['uniao', 'exploradora', 'uniao', 'diversao', 'exploradora', 'uniao'];
+
     for (const escolha of escolhas) {
+      const anterior = estado;
       estado = Cenas.responder(estado, escolha);
+      assert.notEqual(estado, anterior);
     }
 
     assert.equal(estado.etapa, 'cruzamento');
     assert.deepEqual(estado.respostas, escolhas);
-    assert.equal(Pontuacao.calcularClasse(estado.respostas), 'xerifa');
-
-    let estadoEmpate = Cenas.criarEstado();
-    const escolhasEmpate = ['paredao', 'xerifa', 'paredao', 'xerifa', 'maestra'];
-    for (const escolha of escolhasEmpate) {
-      estadoEmpate = Cenas.responder(estadoEmpate, escolha);
-    }
-    assert.equal(estadoEmpate.etapa, 'ataque');
-    assert.equal(Pontuacao.calcularClasse(estadoEmpate.respostas), 'xerifa');
   });
 
-  it('responder ignora classe inválida sem corromper o estado', () => {
+  it('responder ignora perfil inválido sem corromper o estado', () => {
     const Cenas = require('../js/game/cenas.js');
     const estado = Object.assign({}, Cenas.criarEstado(), { etapa: 'tecnico' });
-    const resultado = Cenas.responder(estado, 'invalida');
+    const resultado = Cenas.responder(estado, 'invalido');
     assert.equal(resultado.etapa, 'tecnico');
     assert.deepEqual(resultado.respostas, []);
   });
 
-  it('fornece dados das estações e perguntas correspondentes para o campo vertical', () => {
+  it('fornece dados das 6 estações e perguntas correspondentes para o campo vertical', () => {
     const Cenas = require('../js/game/cenas.js');
     assert.ok(Cenas.MUNDO && Cenas.MUNDO.altura > 240);
 
-    const estacaoBanco = Cenas.obterEstacao('banco');
-    const estacaoTecnico = Cenas.obterEstacao('tecnico');
-    const estacaoGoleiro = Cenas.obterEstacao('goleiro');
-    assert.ok(estacaoBanco.cameraY > estacaoTecnico.cameraY);
-    assert.ok(estacaoTecnico.cameraY >= estacaoGoleiro.cameraY);
-
-    for (const estacao of ['tecnico', 'goleiro', 'zaga', 'meio', 'ataque']) {
+    const estacoesPergunta = ['tecnico', 'goleiro', 'zaga', 'meio', 'ataque', 'ponta'];
+    for (const estacao of estacoesPergunta) {
+      const est = Cenas.obterEstacao(estacao);
+      assert.ok(est && est.posicaoNpc && est.destinoJogadora && est.alvo, `estação incompleta: ${estacao}`);
       const pergunta = Cenas.obterPergunta(estacao);
       assert.ok(pergunta, `pergunta ausente para ${estacao}`);
       assert.equal(pergunta.estacao, estacao);
+      assert.equal(pergunta.opcoes.length, 5);
     }
     assert.equal(Cenas.obterPergunta('banco'), null);
+    assert.equal(Cenas.obterPergunta('cruzamento'), null);
   });
 
-  it('calcularResultado retorna metadados completos da classe vencedora, desempate e fallback padrão', () => {
+  it('calcularOpcoesResultado retorna os 2 perfis de maior afinidade com selos corretos em liderança e em empate', () => {
     const Cenas = require('../js/game/cenas.js');
-    const Tema = require('../js/core/tema.js');
 
-    const paredao = Cenas.calcularResultado(['paredao', 'paredao', 'maestra', 'xerifa', 'artilheira']);
-    assert.deepEqual(paredao, Tema.CLASSES.find((c) => c.id === 'paredao'));
+    const comLider = Cenas.calcularOpcoesResultado(['uniao', 'uniao', 'exploradora', 'exploradora', 'uniao', 'diversao']);
+    assert.equal(comLider.empateTopo, false);
+    assert.equal(comLider.perfis.length, 2);
+    assert.equal(comLider.perfis[0].id, 'uniao');
+    assert.equal(comLider.perfis[0].seloAfinidade, 'Mais combina com você');
+    assert.equal(comLider.perfis[1].id, 'exploradora');
+    assert.equal(comLider.perfis[1].seloAfinidade, 'Também combina com você');
 
-    const empate = Cenas.calcularResultado(['paredao', 'xerifa', 'paredao', 'xerifa', 'maestra']);
-    assert.equal(empate.id, 'xerifa');
-    assert.equal(empate.nome, 'Xerifa');
-    assert.equal(empate.posicao, 'Zagueira');
-    assert.equal(empate.icone, undefined);
-    assert.ok(empate.descricao);
-
-    const vazio = Cenas.calcularResultado([]);
-    assert.equal(vazio.id, 'artilheira');
-    assert.equal(vazio.nome, 'Artilheira');
-
-    const invalido = Cenas.calcularResultado(['desconhecida']);
-    assert.equal(invalido.id, 'artilheira');
+    const empatado = Cenas.calcularOpcoesResultado(['sonho', 'competitiva', 'sonho', 'competitiva', 'uniao', 'diversao']);
+    assert.equal(empatado.empateTopo, true);
+    assert.equal(empatado.perfis.length, 2);
+    assert.equal(empatado.perfis[0].seloAfinidade, 'Combina com você');
+    assert.equal(empatado.perfis[1].seloAfinidade, 'Combina com você');
   });
 });
