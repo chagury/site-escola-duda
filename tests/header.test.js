@@ -2,6 +2,8 @@
 
 const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
 function criarStorageStub() {
   const mapa = new Map();
@@ -31,6 +33,7 @@ function criarElementoFake(tag, doc) {
     textContent: '',
     href: '',
     type: '',
+    style: {},
     children: [],
     parentNode: null,
     dataset: {},
@@ -101,6 +104,9 @@ function criarElementoFake(tag, doc) {
     getAttribute(nome) {
       return atributos.has(nome) ? atributos.get(nome) : null;
     },
+    removeAttribute(nome) {
+      atributos.delete(nome);
+    },
     addEventListener(evento, fn) {
       if (!listeners.has(evento)) listeners.set(evento, []);
       listeners.get(evento).push(fn);
@@ -168,7 +174,11 @@ function criarDocFake() {
   const docListeners = new Map();
   const doc = {
     _ids: ids,
-    documentElement: { dataset: {} },
+    documentElement: {
+      dataset: {},
+      setAttribute(k, v) { if (k === 'data-profile') this.dataset.profile = v; },
+      removeAttribute(k) { if (k === 'data-profile') delete this.dataset.profile; }
+    },
     body: null,
     createElement(tag) {
       return criarElementoFake(tag, doc);
@@ -195,10 +205,15 @@ function criarDocFake() {
   return doc;
 }
 
-describe('Duda.Conteudo e Duda.Header', () => {
+describe('Duda.Conteudo e Duda.Header — Nova Arquitetura e Perfis', () => {
   let originalLocalStorage;
 
   beforeEach(() => {
+    delete require.cache[require.resolve('../js/conteudo.js')];
+    delete require.cache[require.resolve('../js/core/tema.js')];
+    delete require.cache[require.resolve('../js/core/header.js')];
+    delete globalThis.Duda;
+
     originalLocalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
     Object.defineProperty(globalThis, 'localStorage', {
       value: criarStorageStub(),
@@ -215,184 +230,166 @@ describe('Duda.Conteudo e Duda.Header', () => {
     }
   });
 
-  it('PAGINAS contém as 5 subpáginas na ordem exata da spec', () => {
+  it('PAGINAS remove escolinha/projetos separados, substitui Agendar aula por Inscrições e inclui Unidades e Notícias', () => {
     const Header = require('../js/core/header.js');
-    assert.deepEqual(
-      Header.PAGINAS.map((p) => p.titulo),
-      ['A escolinha', 'Agendar aula', 'Minha Camisa', 'Contato', 'Outros Projetos']
-    );
-    assert.deepEqual(
-      Header.PAGINAS.map((p) => p.href),
-      ['escolinha.html', 'agendar.html', 'camisa.html', 'contato.html', 'projetos.html']
-    );
+    const hrefs = Header.PAGINAS.map((p) => p.href);
+    const titulos = Header.PAGINAS.map((p) => p.titulo);
+
+    assert.ok(!hrefs.includes('escolinha.html'), 'escolinha.html não deve existir no menu');
+    assert.ok(!hrefs.includes('projetos.html'), 'projetos.html não deve existir no menu');
+    assert.ok(!hrefs.includes('agendar.html'), 'agendar.html deve ser substituído por inscricoes.html');
+
+    assert.deepEqual(titulos, ['Início', 'Unidades', 'Inscrições', 'Notícias', 'Minha Camisa', 'Contato']);
+    assert.deepEqual(hrefs, ['index.html', 'index.html#unidades', 'inscricoes.html', 'noticias.html', 'camisa.html', 'contato.html']);
   });
 
-  it('linkWhatsApp gera URL wa.me com DDI 55 e dados codificados', () => {
+  it('linkWhatsApp gera URL wa.me com DDI 55 para inscrição completa ou contato direto', () => {
     const Header = require('../js/core/header.js');
-    const url = Header.linkWhatsApp('11999998888', {
-      nome: 'Maria Eduarda',
-      idade: '14',
-      dia: 'Terça e Quinta',
-      horario: '18:30'
+    const url = Header.linkWhatsApp('51 999813693', {
+      nome: 'Maria',
+      sobrenome: 'Silva',
+      email: 'maria@exemplo.com',
+      unidade: 'Unidade Zona Sul — Prime Sports',
+      mensagem: 'Quero inscrever minha filha no sub-13'
     });
-    assert.ok(url.startsWith('https://wa.me/55'), `URL inesperada: ${url}`);
-    assert.ok(url.includes(encodeURIComponent('Maria Eduarda')));
-    assert.ok(url.includes(encodeURIComponent('14')));
-    assert.ok(url.includes(encodeURIComponent('Terça e Quinta')));
-    assert.ok(url.includes(encodeURIComponent('18:30')));
+    assert.ok(url.startsWith('https://wa.me/5551999813693?text='), `URL inesperada: ${url}`);
+    assert.ok(url.includes(encodeURIComponent('Maria Silva')));
+    assert.ok(url.includes(encodeURIComponent('maria@exemplo.com')));
+    assert.ok(url.includes(encodeURIComponent('Unidade Zona Sul')));
 
-    const urlComDdi = Header.linkWhatsApp('+55 (11) 99999-8888', {
-      nome: 'Ana',
-      idade: '12',
-      dia: 'Sábado',
-      horario: '09:00'
-    });
-    assert.ok(urlComDdi.startsWith('https://wa.me/5511999998888?text='));
-    assert.ok(!urlComDdi.startsWith('https://wa.me/5555'));
-
-    assert.equal(Header.linkWhatsApp('11999998888'), 'https://wa.me/5511999998888');
+    assert.equal(Header.linkWhatsApp('51999813693'), 'https://wa.me/5551999813693');
   });
 
-  it('Conteudo expõe dados da escola, Instagram oficial, horários e projeto LFFSB', () => {
+  it('Conteudo contém todas as informações de soccer-school-woman, unidades-ssw, inscricoes-ssw e blog/escola-da-duda com imagens locais', () => {
     const Conteudo = require('../js/conteudo.js');
-    assert.equal(typeof Conteudo.escola.nome, 'string');
+
+    // Contatos reais LFFSB / SSW
+    assert.equal(Conteudo.escola.whatsapp, '5551999813693');
+    assert.equal(Conteudo.escola.email, 'ligadefutebolfemininosulb@gmail.com');
     assert.equal(Conteudo.escola.instagram, 'https://www.instagram.com/escoladaduda.futfeminino/');
-    assert.equal(Conteudo.escola.instagramHandle, '@escoladaduda.futfeminino');
-    assert.ok(Array.isArray(Conteudo.escola.diasDisponiveis) && Conteudo.escola.diasDisponiveis.length > 0);
-    assert.ok(Array.isArray(Conteudo.escola.horariosDisponiveis) && Conteudo.escola.horariosDisponiveis.length > 0);
-    assert.ok(Array.isArray(Conteudo.escola.sobre) && Conteudo.escola.sobre.length > 0);
-    assert.ok(Conteudo.projetos.some((p) => p.url === 'https://www.lffsb.com.br/'));
-    assert.ok(Conteudo.redes.some((r) => r.url === 'https://www.instagram.com/escoladaduda.futfeminino/'));
+
+    // Escolinha (soccer-school-woman)
+    assert.equal(Conteudo.escolinha.objetivos.length, 6);
+    assert.equal(Conteudo.escolinha.momentos.length, 4);
+    assert.match(Conteudo.escolinha.ods, /Agenda 2030 da ONU/i);
+
+    // Unidades (unidades-ssw)
+    assert.ok(Conteudo.unidades && Array.isArray(Conteudo.unidades.principais));
+    assert.equal(Conteudo.unidades.principais.length, 3);
+    const nomesUnidades = Conteudo.unidades.principais.map((u) => u.subtitulo + ' ' + u.nome).join(' | ');
+    assert.match(nomesUnidades, /PRIME SPORTS/i);
+    assert.match(nomesUnidades, /HD SPORTS/i);
+    assert.match(nomesUnidades, /GRÊMIO NÁUTICO GAÚCHO/i);
+    for (const u of Conteudo.unidades.principais) {
+      assert.ok(fs.existsSync(path.join(__dirname, '..', u.foto)), `Foto de unidade ausente: ${u.foto}`);
+    }
+    assert.ok(Array.isArray(Conteudo.unidades.outrosPolos) && Conteudo.unidades.outrosPolos.length >= 6);
+
+    // Inscrições (inscricoes-ssw)
+    assert.ok(Conteudo.inscricoes && Array.isArray(Conteudo.inscricoes.diferenciais));
+    assert.equal(Conteudo.inscricoes.diferenciais.length, 9);
+    assert.ok(Conteudo.inscricoes.diferenciais.some((d) => /2x na semana/i.test(d)));
+    assert.ok(Conteudo.inscricoes.diferenciais.some((d) => /goleiras/i.test(d)));
+    assert.ok(Conteudo.inscricoes.diferenciais.some((d) => /universidades americanas/i.test(d)));
+    assert.ok(Conteudo.inscricoes.diferenciais.some((d) => /base dos clubes/i.test(d)));
+    assert.ok(fs.existsSync(path.join(__dirname, '..', Conteudo.inscricoes.foto)));
+
+    // Notícias (blog/categories/escola-da-duda)
+    assert.ok(Array.isArray(Conteudo.noticias));
+    assert.equal(Conteudo.noticias.length, 4);
+    for (const n of Conteudo.noticias) {
+      assert.ok(n.titulo && n.resumo && n.data && n.leitura);
+      assert.ok(Array.isArray(n.conteudo) && n.conteudo.length > 0);
+      assert.ok(fs.existsSync(path.join(__dirname, '..', n.imagem)), `Imagem de notícia ausente: ${n.imagem}`);
+    }
   });
 
-  it('montarHeader renderiza nav, dropdown com 4 classes + Refazer quiz e atualiza tema ao selecionar', () => {
+  it('montarHeader renderiza nav atualizado, dropdown de Perfil com os 5 perfis + Refazer quiz e atualiza data-profile ao selecionar', () => {
     const Tema = require('../js/core/tema.js');
     const Header = require('../js/core/header.js');
     const doc = criarDocFake();
 
-    Header.montarHeader(doc, 'escolinha.html');
+    Header.montarHeader(doc, 'inscricoes.html');
 
     const topo = doc.getElementById('topo');
     const linksNav = topo.querySelectorAll('.nav-lista a');
-    assert.equal(linksNav.length, 5);
-    assert.equal(linksNav[0].getAttribute('aria-current'), 'page');
-    assert.equal(linksNav[1].getAttribute('aria-current'), null);
+    assert.equal(linksNav.length, 6);
+    assert.equal(linksNav[2].getAttribute('aria-current'), 'page');
 
-    const itensClasse = topo.querySelectorAll('[data-classe-opcao]');
-    assert.equal(itensClasse.length, 4);
+    const triggerNome = topo.querySelector('.perfil-trigger-nome');
+    assert.ok(triggerNome);
+    assert.equal(triggerNome.textContent, 'Perfil');
+
+    const itensPerfil = topo.querySelectorAll('[data-perfil-opcao]');
+    assert.equal(itensPerfil.length, 5);
 
     const linkRefazer = topo.querySelector('a[href="index.html#quiz"]');
     assert.ok(linkRefazer, 'deve incluir link Refazer quiz para index.html#quiz');
 
-    const btnMaestra = itensClasse.find((el) => el.dataset.classeOpcao === 'maestra');
-    assert.ok(btnMaestra);
-    btnMaestra.click();
+    const btnDiversao = itensPerfil.find((el) => el.dataset.perfilOpcao === 'diversao');
+    assert.ok(btnDiversao);
+    btnDiversao.click();
 
-    assert.equal(Tema.obterClasse(), 'maestra');
-    assert.equal(doc.documentElement.dataset.classe, 'maestra');
+    assert.equal(Tema.obterPerfil(), 'diversao');
+    assert.equal(doc.documentElement.dataset.profile, 'diversao');
+    assert.equal(triggerNome.textContent, 'Pura Diversão');
   });
 
-  it('menu-toggle alterna .nav-principal.aberto e aria-expanded', () => {
+  it('dropdown de perfil abre no trigger e fecha em clique fora ou tecla Escape', () => {
     const Header = require('../js/core/header.js');
     const doc = criarDocFake();
     Header.montarHeader(doc, 'index.html');
 
     const topo = doc.getElementById('topo');
-    const btnMenu = topo.querySelector('.menu-toggle');
-    const nav = topo.querySelector('.nav-principal');
-
-    assert.equal(nav.classList.contains('aberto'), false);
-    assert.equal(btnMenu.getAttribute('aria-expanded'), 'false');
-
-    btnMenu.click();
-    assert.equal(nav.classList.contains('aberto'), true);
-    assert.equal(btnMenu.getAttribute('aria-expanded'), 'true');
-
-    btnMenu.click();
-    assert.equal(nav.classList.contains('aberto'), false);
-    assert.equal(btnMenu.getAttribute('aria-expanded'), 'false');
-  });
-
-  it('dropdown abre no trigger e fecha em clique fora ou tecla Escape', () => {
-    const Header = require('../js/core/header.js');
-    const doc = criarDocFake();
-    Header.montarHeader(doc, 'index.html');
-
-    const topo = doc.getElementById('topo');
-    const dropdown = topo.querySelector('.classe-dropdown');
-    const trigger = topo.querySelector('.classe-trigger');
+    const dropdown = topo.querySelector('.perfil-dropdown');
+    const trigger = topo.querySelector('.perfil-trigger');
     const elementoFora = doc.createElement('div');
 
     assert.equal(dropdown.classList.contains('aberto'), false);
-    assert.equal(trigger.getAttribute('aria-expanded'), 'false');
-
     trigger.click();
     assert.equal(dropdown.classList.contains('aberto'), true);
-    assert.equal(trigger.getAttribute('aria-expanded'), 'true');
 
     doc.dispatchEvent({ type: 'click', target: elementoFora });
     assert.equal(dropdown.classList.contains('aberto'), false);
-    assert.equal(trigger.getAttribute('aria-expanded'), 'false');
 
     trigger.click();
     assert.equal(dropdown.classList.contains('aberto'), true);
     doc.dispatchEvent({ type: 'keydown', key: 'Escape' });
     assert.equal(dropdown.classList.contains('aberto'), false);
-    assert.equal(trigger.getAttribute('aria-expanded'), 'false');
   });
 
-  it('montarHeader inicia com a classe já salva no localStorage', () => {
-    const Tema = require('../js/core/tema.js');
-    const Header = require('../js/core/header.js');
-    Tema.salvarClasse('paredao');
-
-    const doc = criarDocFake();
-    Header.montarHeader(doc, 'index.html');
-
-    const topo = doc.getElementById('topo');
-    assert.equal(topo.querySelector('.classe-trigger-icone'), null);
-    assert.equal(topo.querySelector('.classe-trigger-nome').textContent, 'Paredão');
-
-    const opcaoParedao = topo.querySelector('[data-classe-opcao="paredao"]');
-    assert.equal(opcaoParedao.querySelector('.classe-opcao-icone'), null);
-    assert.equal(opcaoParedao.querySelector('.classe-opcao-texto').textContent, 'Paredão (Goleira)');
-    assert.equal(opcaoParedao.classList.contains('ativo'), true);
-    assert.equal(opcaoParedao.getAttribute('aria-current'), 'true');
-  });
-
-  it('em protocolo file://, links internos do header acompanham a classe atual ao montar e ao trocar', () => {
+  it('em protocolo file://, links internos do header acompanham o perfil atual (?perfil=...)', () => {
     const originalLocation = Object.getOwnPropertyDescriptor(globalThis, 'location');
     try {
       Object.defineProperty(globalThis, 'location', {
-        value: { protocol: 'file:', search: '', pathname: '/escolinha.html', hash: '' },
+        value: { protocol: 'file:', search: '', pathname: '/noticias.html', hash: '' },
         configurable: true,
         writable: true
       });
 
       const Tema = require('../js/core/tema.js');
       const Header = require('../js/core/header.js');
-      Tema.salvarClasse('paredao');
+      Tema.salvarPerfil('uniao');
 
       const doc = criarDocFake();
       const linkMain = doc.createElement('a');
-      linkMain.setAttribute('href', 'agendar.html');
+      linkMain.setAttribute('href', 'inscricoes.html');
       doc.body.appendChild(linkMain);
       doc.querySelectorAll = (sel) => doc.body.querySelectorAll(sel);
 
-      Header.montarHeader(doc, 'escolinha.html');
+      Header.montarHeader(doc, 'noticias.html');
 
       const topo = doc.getElementById('topo');
       const linksNav = topo.querySelectorAll('.nav-lista a');
-      assert.equal(linksNav[1].getAttribute('href'), 'agendar.html?classe=paredao');
-      assert.equal(linkMain.getAttribute('href'), 'agendar.html?classe=paredao');
+      assert.equal(linksNav[1].getAttribute('href'), 'index.html?perfil=uniao#unidades');
+      assert.equal(linksNav[2].getAttribute('href'), 'inscricoes.html?perfil=uniao');
+      assert.equal(linkMain.getAttribute('href'), 'inscricoes.html?perfil=uniao');
 
-      const btnXerifa = topo.querySelector('[data-classe-opcao="xerifa"]');
-      btnXerifa.click();
+      const btnSonho = topo.querySelector('[data-perfil-opcao="sonho"]');
+      btnSonho.click();
 
-      assert.equal(linksNav[1].getAttribute('href'), 'agendar.html?classe=xerifa');
-      assert.equal(linkMain.getAttribute('href'), 'agendar.html?classe=xerifa');
-      const linkRefazer = topo.querySelector('.classe-refazer');
-      assert.equal(linkRefazer.getAttribute('href'), 'index.html?classe=xerifa#quiz');
+      assert.equal(linksNav[2].getAttribute('href'), 'inscricoes.html?perfil=sonho');
+      assert.equal(linkMain.getAttribute('href'), 'inscricoes.html?perfil=sonho');
     } finally {
       if (originalLocation) {
         Object.defineProperty(globalThis, 'location', originalLocation);

@@ -5,9 +5,10 @@
     if (root.Duda && root.Duda.Tema) return root.Duda.Tema;
     if (typeof require === 'function') return require('./tema.js');
     return {
-      CLASSES: [],
-      obterClasse: function () { return 'padrao'; },
-      salvarClasse: function () {},
+      PERFIS: [],
+      obterPerfil: function () { return 'padrao'; },
+      obterPerfilInfo: function () { return null; },
+      salvarPerfil: function () {},
       aplicarTema: function () {}
     };
   }
@@ -16,17 +17,18 @@
     if (root.Duda && root.Duda.Conteudo) return root.Duda.Conteudo;
     if (typeof require === 'function') return require('../conteudo.js');
     return {
-      escola: { nome: 'Escola da Duda', whatsapp: '5511999990000' },
+      escola: { nome: 'Escola da Duda', whatsapp: '5551999813693' },
       redes: []
     };
   }
 
   var PAGINAS = [
-    { titulo: 'A escolinha', href: 'escolinha.html' },
-    { titulo: 'Agendar aula', href: 'agendar.html' },
+    { titulo: 'Início', href: 'index.html' },
+    { titulo: 'Unidades', href: 'index.html#unidades' },
+    { titulo: 'Inscrições', href: 'inscricoes.html' },
+    { titulo: 'Notícias', href: 'noticias.html' },
     { titulo: 'Minha Camisa', href: 'camisa.html' },
-    { titulo: 'Contato', href: 'contato.html' },
-    { titulo: 'Outros Projetos', href: 'projetos.html' }
+    { titulo: 'Contato', href: 'contato.html' }
   ];
 
   function normalizarTelefone(numero) {
@@ -40,14 +42,33 @@
     if (!dados) {
       return 'https://wa.me/' + tel;
     }
+    var nomeCompleto = [dados.nome || '', dados.sobrenome || ''].join(' ').trim();
     var linhas = [
-      'Olá! Quero agendar uma aula experimental na Escola da Duda.',
-      'Nome: ' + (dados.nome || ''),
-      'Idade: ' + (dados.idade || ''),
-      'Dia preferido: ' + (dados.dia || ''),
-      'Horário: ' + (dados.horario || '')
+      'Olá! Quero fazer minha inscrição na Escola da Duda - Futebol Feminino.'
     ];
+    if (nomeCompleto) linhas.push('Nome: ' + nomeCompleto);
+    if (dados.email) linhas.push('E-mail: ' + dados.email);
+    if (dados.unidade) linhas.push('Unidade de interesse: ' + dados.unidade);
+    if (dados.idade) linhas.push('Idade: ' + dados.idade);
+    if (dados.mensagem) linhas.push('Mensagem: ' + dados.mensagem);
     return 'https://wa.me/' + tel + '?text=' + encodeURIComponent(linhas.join('\n'));
+  }
+
+  function linkMailtoInscricao(emailDestino, dados) {
+    var destino = emailDestino || 'ligadefutebolfemininosulb@gmail.com';
+    if (!dados) return 'mailto:' + destino;
+    var nomeCompleto = [dados.nome || '', dados.sobrenome || ''].join(' ').trim();
+    var assunto = 'Inscrição Escola da Duda' + (nomeCompleto ? ' — ' + nomeCompleto : '');
+    var linhas = [
+      'Olá, equipe da Escola da Duda / LFFSB!',
+      '',
+      'Gostaria de realizar inscrição na Escola da Duda - Futebol Feminino:',
+      'Nome: ' + (nomeCompleto || '-'),
+      'E-mail: ' + (dados.email || '-'),
+      'Unidade: ' + (dados.unidade || '-'),
+      'Mensagem: ' + (dados.mensagem || '-')
+    ];
+    return 'mailto:' + destino + '?subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(linhas.join('\n'));
   }
 
   function criarIconeRede(doc, nome) {
@@ -84,12 +105,16 @@
     }
 
     if (key === 'whatsapp') {
-      var path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', 'M20 11.5A8.5 8.5 0 0 1 7.6 19.1L3 20l1-4.3A8.5 8.5 0 1 1 20 11.5Z');
+      svg.setAttribute('fill', 'currentColor');
+      svg.setAttribute('stroke', 'none');
       var phone = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
-      phone.setAttribute('d', 'M9.2 8.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.4.5c.6 1.1 1.5 2 2.6 2.6l.5-.4c.2-.1.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3 0 .5-.4.7-.5.3-1.4.4-2.5-.1-1.7-.7-3.4-2.4-4.1-4.1-.5-1.1-.4-2-.1-2.5Z');
-      svg.appendChild(path);
+      phone.setAttribute('d', 'M6.014 8.00613C6.12827 7.1024 7.30277 5.87414 8.23488 6.01043L8.23339 6.00894C9.14051 6.18132 9.85859 7.74261 10.2635 8.44465C10.5504 8.95402 10.3641 9.4701 10.0965 9.68787C9.7355 9.97883 9.17099 10.3803 9.28943 10.7834C9.5 11.5 12 14 13.2296 14.7107C13.695 14.9797 14.0325 14.2702 14.3207 13.9067C14.5301 13.6271 15.0466 13.46 15.5548 13.736C16.3138 14.178 17.0288 14.6917 17.69 15.27C18.0202 15.546 18.0977 15.9539 17.8689 16.385C17.4659 17.1443 16.3003 18.1456 15.4542 17.9421C13.9764 17.5868 8 15.27 6.08033 8.55801C5.97237 8.24048 5.99955 8.12044 6.014 8.00613Z');
+      var path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('fill-rule', 'evenodd');
+      path.setAttribute('clip-rule', 'evenodd');
+      path.setAttribute('d', 'M12 23C10.7764 23 10.0994 22.8687 9 22.5L6.89443 23.5528C5.56462 24.2177 4 23.2507 4 21.7639V19.5C1.84655 17.492 1 15.1767 1 12C1 5.92487 5.92487 1 12 1C18.0751 1 23 5.92487 23 12C23 18.0751 18.0751 23 12 23ZM6 18.6303L5.36395 18.0372C3.69087 16.4772 3 14.7331 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C11.0143 21 10.552 20.911 9.63595 20.6038L8.84847 20.3397L6 21.7639V18.6303Z');
       svg.appendChild(phone);
+      svg.appendChild(path);
       return svg;
     }
 
@@ -113,23 +138,15 @@
     return svg;
   }
 
-  function criarLogoSvg(doc) {
-    // Logo oficial da Escola da Duda (PNG extraído de lffsb.com.br, em assets/logos/)
+  function criarLogoImg(doc) {
     var img = doc.createElement('img');
     img.className = 'topo-logo-img';
-    img.setAttribute('src', 'assets/logos/duda.png');
+    img.setAttribute('src', 'assets/logos/duda-petroleo.png');
     img.setAttribute('alt', '');
     img.setAttribute('width', '108');
     img.setAttribute('height', '60');
     img.setAttribute('decoding', 'async');
     return img;
-  }
-
-  function obterClasseInfo(Tema, id) {
-    for (var i = 0; i < Tema.CLASSES.length; i += 1) {
-      if (Tema.CLASSES[i].id === id) return Tema.CLASSES[i];
-    }
-    return null;
   }
 
   function montarHeader(doc, paginaAtual) {
@@ -184,7 +201,7 @@
     logo.className = 'topo-logo';
     logo.href = 'index.html';
     logo.setAttribute('href', 'index.html');
-    logo.appendChild(criarLogoSvg(d));
+    logo.appendChild(criarLogoImg(d));
     var logoTexto = d.createElement('span');
     logoTexto.className = 'sr-only';
     logoTexto.textContent = escola.nome || 'Escola da Duda';
@@ -194,37 +211,51 @@
     acoes.className = 'topo-acoes';
 
     var dropdown = d.createElement('div');
-    dropdown.className = 'classe-dropdown';
+    dropdown.className = 'perfil-dropdown';
 
     var trigger = d.createElement('button');
     trigger.type = 'button';
-    trigger.className = 'btn btn-contorno classe-trigger';
+    trigger.className = 'btn btn-contorno perfil-trigger';
     trigger.setAttribute('aria-haspopup', 'true');
     trigger.setAttribute('aria-expanded', 'false');
 
+    var bolinhaTrigger = d.createElement('span');
+    bolinhaTrigger.className = 'perfil-cor-ponto';
+    bolinhaTrigger.setAttribute('aria-hidden', 'true');
+
     var nomeSpan = d.createElement('span');
-    nomeSpan.className = 'classe-trigger-nome';
+    nomeSpan.className = 'perfil-trigger-nome';
+
     var setaSpan = d.createElement('span');
-    setaSpan.className = 'classe-trigger-seta';
+    setaSpan.className = 'perfil-trigger-seta';
     setaSpan.setAttribute('aria-hidden', 'true');
     setaSpan.textContent = '▾';
 
+    trigger.appendChild(bolinhaTrigger);
     trigger.appendChild(nomeSpan);
     trigger.appendChild(setaSpan);
 
     var menu = d.createElement('div');
-    menu.className = 'classe-menu';
+    menu.className = 'perfil-menu';
     menu.setAttribute('role', 'menu');
 
-    var botoesClasse = [];
+    var rotuloMenu = d.createElement('p');
+    rotuloMenu.className = 'perfil-menu-titulo';
+    rotuloMenu.textContent = 'Seu jeito de jogar';
+    menu.appendChild(rotuloMenu);
+
+    var botoesPerfil = [];
 
     function atualizarTrigger() {
-      var idAtual = Tema.obterClasse();
-      var info = obterClasseInfo(Tema, idAtual);
-      nomeSpan.textContent = info ? info.nome : 'Classe';
-      for (var j = 0; j < botoesClasse.length; j += 1) {
-        var b = botoesClasse[j];
-        var ativo = b.dataset.classeOpcao === idAtual;
+      var idAtual = Tema.obterPerfil();
+      var info = Tema.obterPerfilInfo ? Tema.obterPerfilInfo(idAtual) : null;
+      nomeSpan.textContent = info ? info.nome : 'Perfil';
+      if (bolinhaTrigger.style) {
+        bolinhaTrigger.style.backgroundColor = info ? info.corPerfil : 'var(--profile)';
+      }
+      for (var j = 0; j < botoesPerfil.length; j += 1) {
+        var b = botoesPerfil[j];
+        var ativo = b.dataset.perfilOpcao === idAtual;
         if (ativo) {
           b.classList.add('ativo');
           b.setAttribute('aria-current', 'true');
@@ -240,38 +271,53 @@
       trigger.setAttribute('aria-expanded', 'false');
     }
 
-    for (var c = 0; c < Tema.CLASSES.length; c += 1) {
-      (function (classe) {
+    var listaPerfis = Array.isArray(Tema.PERFIS) ? Tema.PERFIS : [];
+    for (var c = 0; c < listaPerfis.length; c += 1) {
+      (function (perfil) {
         var item = d.createElement('button');
         item.type = 'button';
-        item.className = 'classe-opcao';
+        item.className = 'perfil-opcao';
         item.setAttribute('role', 'menuitem');
-        item.dataset.classeOpcao = classe.id;
+        item.dataset.perfilOpcao = perfil.id;
+
+        var corPonto = d.createElement('span');
+        corPonto.className = 'perfil-cor-ponto';
+        corPonto.setAttribute('aria-hidden', 'true');
+        if (corPonto.style) {
+          corPonto.style.backgroundColor = perfil.corPerfil;
+        }
 
         var itemTexto = d.createElement('span');
-        itemTexto.className = 'classe-opcao-texto';
-        itemTexto.textContent = classe.nome + ' (' + classe.posicao + ')';
+        itemTexto.className = 'perfil-opcao-texto';
+        itemTexto.textContent = perfil.nome;
 
+        var checkSpan = d.createElement('span');
+        checkSpan.className = 'perfil-opcao-check';
+        checkSpan.setAttribute('aria-hidden', 'true');
+        checkSpan.textContent = '✓';
+
+        item.appendChild(corPonto);
         item.appendChild(itemTexto);
+        item.appendChild(checkSpan);
 
         item.addEventListener('click', function () {
-          Tema.salvarClasse(classe.id);
+          Tema.salvarPerfil(perfil.id);
           Tema.aplicarTema(d);
           atualizarTrigger();
           fecharDropdown();
         });
 
-        botoesClasse.push(item);
+        botoesPerfil.push(item);
         menu.appendChild(item);
-      })(Tema.CLASSES[c]);
+      })(listaPerfis[c]);
     }
 
     var divisor = d.createElement('hr');
-    divisor.className = 'classe-divisor';
+    divisor.className = 'perfil-divisor';
     menu.appendChild(divisor);
 
     var refazer = d.createElement('a');
-    refazer.className = 'classe-refazer';
+    refazer.className = 'perfil-refazer';
     refazer.href = 'index.html#quiz';
     refazer.setAttribute('href', 'index.html#quiz');
     refazer.setAttribute('role', 'menuitem');
@@ -349,7 +395,7 @@
       };
       root.addEventListener('pageshow', ressincronizar);
       root.addEventListener('storage', function (evt) {
-        if (!evt || !evt.key || evt.key === 'duda.classe') {
+        if (!evt || !evt.key || evt.key === 'duda.perfil') {
           ressincronizar();
         }
       });
@@ -360,6 +406,7 @@
     PAGINAS: PAGINAS,
     normalizarTelefone: normalizarTelefone,
     linkWhatsApp: linkWhatsApp,
+    linkMailtoInscricao: linkMailtoInscricao,
     montarHeader: montarHeader
   };
 
