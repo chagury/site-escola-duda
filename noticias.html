@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notícias — Escola da Duda</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script src="js/conteudo.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/tema.js"></script>
+  <script src="js/core/header.js"></script>
+  <script src="js/core/noticias.js"></script>
+  <script>Duda.Tema.aplicarTema();</script>
+</head>
+<body>
+  <header id="topo"></header>
+
+  <main>
+    <section class="secao secao-alternada">
+      <div class="container">
+        <div class="secao-cabecalho">
+          <p class="eyebrow">CATEGORIA • ESCOLA DA DUDA</p>
+          <h1>Notícias</h1>
+          <p>Resultados de campeonatos, histórias inspiradoras, entrevistas e conquistas das nossas turmas e parcerias.</p>
+        </div>
+
+        <div id="lista-noticias" class="noticias-grade"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <div class="rodape-marcas">
+        <img src="assets/logos/duda-petroleo.png" alt="Escola da Duda" width="90" height="50">
+        <span class="rodape-sep" aria-hidden="true"></span>
+        <a href="https://www.lffsb.com.br/" target="_blank" rel="noopener noreferrer"><img src="assets/logos/lffsb.png" alt="LFFSB — Liga de Futebol Feminino Sul Brasileira" width="56" height="56"></a>
+      </div>
+      <p>Escola da Duda • Futebol Feminino • Uma iniciativa LFFSB • (51) 99981-3693</p>
+    </div>
+  </footer>
+
+  <script>
+    Duda.Header.montarHeader(document, 'noticias.html');
+    Duda.Noticias.montarNoticias(document, { containerId: 'lista-noticias' });
+  </script>
+</body>
+</html>

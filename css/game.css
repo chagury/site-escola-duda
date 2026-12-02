@@ -1,0 +1,382 @@
+.jogo-moldura {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.jogo-moldura--resultado {
+  max-width: 920px;
+}
+
+.jogo-moldura--resultado .jogo-canvas,
+.jogo-moldura--resultado .jogo-dialogo {
+  display: none;
+}
+
+.jogo-canvas {
+  display: block;
+  width: 100%;
+  max-width: 580px;
+  margin-inline: auto;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  background-color: var(--cor-jogo-fundo);
+  border: 4px solid var(--cor-jogo-borda);
+  border-radius: 0.5rem;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.jogo-dialogo {
+  display: flex;
+  flex-direction: column;
+  min-height: 19.5rem;
+  max-width: 680px;
+  width: 100%;
+  margin-inline: auto;
+  background-color: var(--cor-jogo-fundo);
+  color: var(--cor-jogo-texto);
+  border: 4px solid var(--cor-jogo-borda);
+  border-radius: 0.5rem;
+  padding: 1rem 1.2rem;
+  font-family: var(--fonte-pixel);
+  transition: opacity 0.25s ease;
+}
+
+.jogo-dialogo[hidden] {
+  display: none;
+}
+
+.jogo-dialogo-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.65rem;
+  color: var(--cor-jogo-destaque);
+}
+
+.jogo-fala {
+  margin: 0;
+  min-height: 2.6em;
+  color: var(--cor-jogo-texto);
+  font-family: var(--fonte-pixel);
+  font-size: 0.72rem;
+  line-height: 1.7;
+  cursor: pointer;
+}
+
+.jogo-opcoes {
+  display: grid;
+  animation: jogo-fade-in 0.25s ease both;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+}
+
+.jogo-opcoes > .jogo-opcao:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.jogo-opcoes[hidden] {
+  display: none;
+}
+
+.jogo-opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.85rem;
+  border: 2px solid var(--cor-jogo-borda);
+  border-radius: 0.35rem;
+  background-color: var(--cor-jogo-fundo);
+  color: var(--cor-jogo-texto);
+  font-family: var(--fonte-corpo);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.jogo-opcao-cursor {
+  font-family: var(--fonte-pixel);
+  font-size: 0.65rem;
+  line-height: 1.8;
+  color: var(--cor-jogo-destaque);
+  flex-shrink: 0;
+}
+
+.jogo-opcao:hover,
+.jogo-opcao:focus-visible {
+  background-color: var(--cor-jogo-fundo-2);
+  border-color: var(--cor-jogo-destaque);
+  color: #ffffff;
+}
+
+/* Tela de escolha entre os 2 perfis de maior afinidade */
+.jogo-resultado {
+  width: 100%;
+  background-color: var(--neutral-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--border-decorative);
+  border-radius: 1.25rem;
+  padding: 2rem 1.75rem;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
+  animation: jogo-fade-in var(--jogo-fade) ease both;
+}
+
+@keyframes jogo-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.jogo-resultado[hidden] {
+  display: none;
+}
+
+.jogo-escolha-cabecalho {
+  text-align: center;
+  max-width: 60ch;
+  margin: 0 auto 1.75rem;
+}
+
+.jogo-resultado-eyebrow {
+  margin-bottom: 0.5rem;
+  font-family: var(--fonte-pixel);
+  font-size: 0.65rem;
+  line-height: 1.6;
+  color: var(--brand);
+}
+
+.jogo-resultado-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.35rem, 2.8vw, 1.95rem);
+  color: var(--text-primary);
+  margin-bottom: 0;
+  text-transform: none;
+}
+
+.jogo-escolha-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.35rem;
+  margin-bottom: 1.5rem;
+}
+
+.jogo-perfil-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 1rem;
+  overflow: hidden;
+  background-color: #ffffff;
+  border: 2px solid var(--card-perfil-cor, var(--border-decorative));
+  box-shadow: 0 10px 24px rgba(1, 64, 84, 0.08);
+  text-align: left;
+}
+
+.jogo-perfil-card--destaque {
+  border-width: 3px;
+  border-color: var(--card-perfil-cta, var(--brand));
+}
+
+.jogo-perfil-arte {
+  background-color: var(--card-perfil-cor, var(--profile));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.jogo-perfil-arte img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.jogo-perfil-corpo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.35rem;
+}
+
+.jogo-perfil-selo {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  border-radius: 9999px;
+  background-color: var(--card-perfil-cor, var(--profile));
+  color: var(--brand);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 0.65rem;
+}
+
+.jogo-perfil-nome {
+  font-size: 1.35rem;
+  color: var(--brand);
+  margin-bottom: 0.35rem;
+}
+
+.jogo-perfil-lema {
+  font-weight: 700;
+  color: var(--brand);
+  margin-bottom: 0.6rem;
+}
+
+.jogo-perfil-desc {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.25rem;
+}
+
+.jogo-perfil-btn {
+  margin-top: auto;
+  width: 100%;
+  background-color: var(--card-perfil-cta, var(--cta));
+  border-color: var(--card-perfil-cta, var(--cta));
+  color: #ffffff;
+}
+
+.jogo-perfil-btn:hover {
+  filter: brightness(0.9);
+  background-color: var(--card-perfil-cta, var(--cta-hover));
+  border-color: var(--card-perfil-cta, var(--cta-hover));
+}
+
+.jogo-resultado-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+@media (max-width: 720px) {
+  .jogo-escolha-grade {
+    grid-template-columns: 1fr;
+  }
+
+  .jogo-opcoes {
+    grid-template-columns: 1fr;
+  }
+
+  .jogo-dialogo {
+    padding: 0.85rem;
+  }
+
+  .jogo-fala {
+    font-size: 0.66rem;
+  }
+
+  .jogo-resultado {
+    padding: 1.35rem 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jogo-dialogo,
+  .jogo-opcoes,
+  .jogo-resultado {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ===== Minigame em tela cheia =====
+   Ao abrir o jogo, a seção ocupa toda a altura visível abaixo do header
+   (sticky, medido em JS como --altura-topo) e tudo cabe sem rolar. */
+#quiz {
+  scroll-margin-top: var(--altura-topo, 0px);
+}
+
+.quiz-banner--jogando {
+  --jogo-altura: calc(100dvh - var(--altura-topo, 0px) - 1.5rem - 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: calc(100dvh - var(--altura-topo, 0px));
+  padding-block: 0.75rem;
+}
+
+.quiz-banner--jogando > .container {
+  max-width: 1600px;
+}
+
+.quiz-banner--jogando .quiz-palco {
+  padding-block: 0;
+}
+
+.quiz-banner--jogando .quiz-palco-topo {
+  max-width: none;
+  height: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.quiz-banner--jogando .jogo-moldura:not(.jogo-moldura--resultado) {
+  max-width: none;
+}
+
+/* Empilhado (celular / tela estreita): canvas encolhe para o diálogo caber */
+.quiz-banner--jogando .jogo-canvas {
+  max-width: none;
+  width: min(100%, max(220px, calc((var(--jogo-altura) - 21rem) * 4 / 3)));
+}
+
+.quiz-banner--jogando .jogo-dialogo {
+  min-height: 0;
+}
+
+/* Tela larga: campo à esquerda e perguntas à direita, lado a lado */
+@media (min-width: 900px) and (min-aspect-ratio: 5 / 4) {
+  .quiz-banner--jogando {
+    justify-content: center;
+  }
+
+  .quiz-banner--jogando .jogo-moldura:not(.jogo-moldura--resultado) {
+    grid-template-columns: auto minmax(340px, 560px);
+    justify-content: center;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+
+  .quiz-banner--jogando .jogo-canvas {
+    width: min(calc(var(--jogo-altura) * 4 / 3), calc(100vw - 640px - 5rem));
+    margin: 0;
+  }
+
+  .quiz-banner--jogando .jogo-dialogo {
+    max-width: none;
+    overflow-y: auto;
+    padding: 1.4rem 1.5rem;
+  }
+
+  .quiz-banner--jogando .jogo-dialogo-topo {
+    font-size: 0.75rem;
+  }
+
+  .quiz-banner--jogando .jogo-fala {
+    font-size: 0.85rem;
+    line-height: 1.8;
+  }
+
+  .quiz-banner--jogando .jogo-opcoes {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+    margin-top: 1.25rem;
+  }
+
+  .quiz-banner--jogando .jogo-opcao {
+    font-size: 1.02rem;
+    padding: 0.85rem 1rem;
+  }
+}

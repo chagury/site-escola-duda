@@ -1,0 +1,546 @@
+(function (root) {
+  'use strict';
+
+  function obterModelo() {
+    if (root.Duda && root.Duda.Camisa) return root.Duda.Camisa;
+    if (typeof require === 'function') return require('./modelo.js');
+    return null;
+  }
+
+  function obterRender() {
+    if (root.Duda && root.Duda.CamisaRender) return root.Duda.CamisaRender;
+    if (typeof require === 'function') return require('./render.js');
+    return null;
+  }
+
+  var NOMES_ESTILOS = {
+    'cropped': 'Cropped',
+    'boxy': 'Boxy',
+    'regular': 'Regular',
+    'oversized': 'Oversized'
+  };
+
+  var DESCRICOES_ESTILOS = {
+    'cropped': 'Curta na altura da cintura',
+    'boxy': 'Quadrada e estruturada',
+    'regular': 'Corte futebol clássico',
+    'oversized': 'Ampla com ombro caído'
+  };
+
+  var NOMES_ESTAMPAS = {
+    'lisa': 'Lisa Clássica',
+    'listras-verticais': 'Listras Verticais',
+    'listras-horizontais': 'Listras Horizontais',
+    'faixa-diagonal': 'Faixa Transversal',
+    'metade': 'Meio a Meio',
+    'gradiente': 'Degradê Esportivo',
+    'chevron': 'Chevron V',
+    'ondas': 'Ondas Dinâmicas',
+    'geometrica': 'Prisma Geométrico',
+    'raios': 'Raios Diagonais',
+    'xadrez': 'Xadrez Esportivo',
+    'pinstripes': 'Listras Finas'
+  };
+
+  function limitarEntradaTexto(inputEl, modelo) {
+    var chars = Array.from(inputEl.value);
+    if (chars.length > modelo.MAX_TEXTO) {
+      inputEl.value = chars.slice(0, modelo.MAX_TEXTO).join('');
+    }
+    return inputEl.value;
+  }
+
+  function iniciar(doc) {
+    var d = doc || (typeof document !== 'undefined' ? document : null);
+    if (!d) return null;
+
+    var Modelo = obterModelo();
+    var Render = obterRender();
+    if (!Modelo || !Render) return null;
+
+    var svgEl = d.getElementById('camisa-svg');
+    if (!svgEl) return null;
+
+    var visorInner = d.getElementById('camisa-visor-inner');
+    var statusEl = d.getElementById('camisa-status');
+    var dicaPalcoEl = d.getElementById('camisa-dica');
+    var ladoBadgeEl = d.getElementById('camisa-lado-badge');
+    var zoomTextoEl = d.getElementById('camisa-zoom-texto');
+
+    var btnZoomMais = d.getElementById('btn-zoom-mais');
+    var btnZoomMenos = d.getElementById('btn-zoom-menos');
+    var btnZoomReset = d.getElementById('btn-zoom-reset');
+    var btnGirar = d.getElementById('btn-girar');
+    var btnLadoFrente = d.getElementById('btn-lado-frente');
+    var btnLadoCostas = d.getElementById('btn-lado-costas');
+
+    var btnSalvar = d.getElementById('btn-salvar');
+    var btnBaixar = d.getElementById('btn-baixar');
+    var btnRestaurar = d.getElementById('btn-restaurar');
+
+    var gradeEstilos = d.getElementById('grade-estilos');
+    var gradeEstampas = d.getElementById('grade-estampas');
+    var gradePaletas = d.getElementById('grade-paletas');
+
+    var inputCorBase = d.getElementById('cor-base');
+    var inputCorDetalhe = d.getElementById('cor-detalhe');
+    var inputCorGola = d.getElementById('cor-gola');
+    var leituraCorBase = d.getElementById('leitura-cor-base');
+    var leituraCorDetalhe = d.getElementById('leitura-cor-detalhe');
+    var leituraCorGola = d.getElementById('leitura-cor-gola');
+
+    var inputFrenteTexto = d.getElementById('frente-texto-valor');
+    var selectFrenteFonte = d.getElementById('frente-texto-fonte');
+    var inputFrenteCor = d.getElementById('frente-texto-cor');
+
+    var inputCostasNome = d.getElementById('costas-nome-valor');
+    var selectCostasNomeFonte = d.getElementById('costas-nome-fonte');
+    var inputCostasNomeCor = d.getElementById('costas-nome-cor');
+
+    var inputCostasNumero = d.getElementById('costas-numero-valor');
+    var selectCostasNumeroFonte = d.getElementById('costas-numero-fonte');
+    var inputCostasNumeroCor = d.getElementById('costas-numero-cor');
+
+    var botoesAba = d.querySelectorAll('[data-aba-alvo]');
+    var paineisAba = d.querySelectorAll('[data-aba-painel]');
+    var abaCorpo = typeof d.querySelector === 'function' ? d.querySelector('.camisa-aba-corpo') : null;
+
+    var design = Modelo.carregar();
+    var lado = 'frente';
+    var zoom = 1;
+    var cartoesEstilo = [];
+    var miniaturas = [];
+
+    function anunciar(msg) {
+      if (statusEl) statusEl.textContent = msg;
+    }
+
+    function preencherSelectFontes(selectEl) {
+      if (!selectEl) return;
+      selectEl.innerHTML = '';
+      for (var i = 0; i < Modelo.FONTES.length; i += 1) {
+        var nome = Modelo.FONTES[i];
+        var opt = d.createElement('option');
+        opt.value = nome;
+        opt.textContent = nome;
+        opt.style.fontFamily = "'" + nome + "', sans-serif";
+        selectEl.appendChild(opt);
+      }
+    }
+
+    preencherSelectFontes(selectFrenteFonte);
+    preencherSelectFontes(selectCostasNomeFonte);
+    preencherSelectFontes(selectCostasNumeroFonte);
+
+    function montarGradeEstilos() {
+      if (!gradeEstilos || !Array.isArray(Modelo.ESTILOS)) return;
+      gradeEstilos.innerHTML = '';
+      cartoesEstilo = [];
+
+      for (var i = 0; i < Modelo.ESTILOS.length; i += 1) {
+        (function (idEstilo) {
+          var btn = d.createElement('button');
+          btn.type = 'button';
+          btn.className = 'estilo-card';
+          btn.setAttribute('data-estilo-opcao', idEstilo);
+          btn.setAttribute('aria-pressed', 'false');
+
+          var titulo = d.createElement('span');
+          titulo.className = 'estilo-nome';
+          titulo.textContent = NOMES_ESTILOS[idEstilo] || idEstilo;
+
+          var desc = d.createElement('span');
+          desc.className = 'estilo-desc';
+          desc.textContent = DESCRICOES_ESTILOS[idEstilo] || '';
+
+          btn.appendChild(titulo);
+          btn.appendChild(desc);
+          btn.addEventListener('click', function () {
+            design.estilo = idEstilo;
+            aplicarAlteracao(true);
+            anunciar('Estilo alterado para ' + (NOMES_ESTILOS[idEstilo] || idEstilo) + '.');
+          });
+
+          gradeEstilos.appendChild(btn);
+          cartoesEstilo.push({ id: idEstilo, btn: btn });
+        })(Modelo.ESTILOS[i]);
+      }
+    }
+
+    function montarGradeEstampas() {
+      if (!gradeEstampas) return;
+      gradeEstampas.innerHTML = '';
+      miniaturas = [];
+
+      for (var i = 0; i < Modelo.ESTAMPAS.length; i += 1) {
+        (function (idEstampa) {
+          var btn = d.createElement('button');
+          btn.type = 'button';
+          btn.className = 'estampa-card';
+          btn.setAttribute('data-estampa-opcao', idEstampa);
+          btn.setAttribute('aria-pressed', 'false');
+
+          var svgThumb = d.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svgThumb.setAttribute('class', 'estampa-thumb');
+          svgThumb.setAttribute('aria-hidden', 'true');
+
+          var rotulo = d.createElement('span');
+          rotulo.className = 'estampa-nome';
+          rotulo.textContent = NOMES_ESTAMPAS[idEstampa] || idEstampa;
+
+          btn.appendChild(svgThumb);
+          btn.appendChild(rotulo);
+          btn.addEventListener('click', function () {
+            design.estampa = idEstampa;
+            aplicarAlteracao(true);
+            anunciar('Estampa alterada para ' + (NOMES_ESTAMPAS[idEstampa] || idEstampa) + '.');
+          });
+
+          gradeEstampas.appendChild(btn);
+          miniaturas.push({ id: idEstampa, btn: btn, svg: svgThumb });
+        })(Modelo.ESTAMPAS[i]);
+      }
+    }
+
+    function montarPaletas() {
+      if (!gradePaletas || !Array.isArray(Modelo.PALETAS)) return;
+      gradePaletas.innerHTML = '';
+      for (var i = 0; i < Modelo.PALETAS.length; i += 1) {
+        (function (paleta) {
+          var btn = d.createElement('button');
+          btn.type = 'button';
+          btn.className = 'paleta-btn';
+          btn.title = paleta.nome;
+
+          var amostras = d.createElement('span');
+          amostras.className = 'paleta-amostras';
+          var cores = [paleta.corBase, paleta.corDetalhe, paleta.corGola];
+          for (var c = 0; c < cores.length; c += 1) {
+            var bolinha = d.createElement('span');
+            bolinha.className = 'paleta-bolinha';
+            bolinha.style.backgroundColor = cores[c];
+            amostras.appendChild(bolinha);
+          }
+
+          var texto = d.createElement('span');
+          texto.className = 'paleta-nome';
+          texto.textContent = paleta.nome;
+
+          btn.appendChild(amostras);
+          btn.appendChild(texto);
+          btn.addEventListener('click', function () {
+            design.corBase = paleta.corBase;
+            design.corDetalhe = paleta.corDetalhe;
+            design.corGola = paleta.corGola;
+            aplicarAlteracao(true);
+            anunciar('Paleta "' + paleta.nome + '" aplicada.');
+          });
+
+          gradePaletas.appendChild(btn);
+        })(Modelo.PALETAS[i]);
+      }
+    }
+
+    function atualizarEstilosUI() {
+      for (var i = 0; i < cartoesEstilo.length; i += 1) {
+        var item = cartoesEstilo[i];
+        var ativo = design.estilo === item.id;
+        item.btn.classList.toggle('ativo', ativo);
+        item.btn.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+      }
+    }
+
+    function atualizarMiniaturas() {
+      for (var i = 0; i < miniaturas.length; i += 1) {
+        var item = miniaturas[i];
+        var ativo = design.estampa === item.id;
+        item.btn.classList.toggle('ativo', ativo);
+        item.btn.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+
+        var modeloThumb = Modelo.normalizar({
+          estilo: design.estilo,
+          estampa: item.id,
+          corBase: design.corBase,
+          corDetalhe: design.corDetalhe,
+          corGola: design.corGola,
+          frente: { texto: { valor: '' } }
+        });
+        Render.renderizar(item.svg, modeloThumb, 'frente');
+      }
+    }
+
+    function atualizarZoomUI() {
+      if (visorInner) {
+        visorInner.style.transform = 'scale(' + zoom + ')';
+      }
+      if (zoomTextoEl) {
+        zoomTextoEl.textContent = Math.round(zoom * 100) + '%';
+      }
+    }
+
+    function atualizarLadoUI() {
+      if (ladoBadgeEl) {
+        ladoBadgeEl.textContent = lado === 'frente' ? 'Frente' : 'Costas';
+      }
+      if (btnLadoFrente) {
+        var emFrente = lado === 'frente';
+        btnLadoFrente.classList.toggle('ativo', emFrente);
+        btnLadoFrente.setAttribute('aria-pressed', emFrente ? 'true' : 'false');
+      }
+      if (btnLadoCostas) {
+        var emCostas = lado === 'costas';
+        btnLadoCostas.classList.toggle('ativo', emCostas);
+        btnLadoCostas.setAttribute('aria-pressed', emCostas ? 'true' : 'false');
+      }
+      if (btnGirar) {
+        btnGirar.setAttribute(
+          'aria-label',
+          lado === 'frente' ? 'Girar para as costas da camisa' : 'Girar para a frente da camisa'
+        );
+      }
+      if (dicaPalcoEl) {
+        dicaPalcoEl.textContent = lado === 'frente'
+          ? 'Dica: altere cores, fontes e textos no painel. Posições são fixas.'
+          : 'Visualizando as costas: ajuste nome, número e posição no painel.';
+      }
+    }
+
+    function sincronizarInputsComDesign() {
+      atualizarEstilosUI();
+
+      if (inputCorBase) inputCorBase.value = design.corBase;
+      if (inputCorDetalhe) inputCorDetalhe.value = design.corDetalhe;
+      if (inputCorGola) inputCorGola.value = design.corGola;
+      if (leituraCorBase) leituraCorBase.textContent = design.corBase.toUpperCase();
+      if (leituraCorDetalhe) leituraCorDetalhe.textContent = design.corDetalhe.toUpperCase();
+      if (leituraCorGola) leituraCorGola.textContent = design.corGola.toUpperCase();
+
+      if (inputFrenteTexto && inputFrenteTexto.value !== design.frente.texto.valor) {
+        inputFrenteTexto.value = design.frente.texto.valor;
+      }
+      if (selectFrenteFonte) selectFrenteFonte.value = design.frente.texto.fonte;
+      if (inputFrenteCor) inputFrenteCor.value = design.frente.texto.cor;
+
+      if (inputCostasNome && inputCostasNome.value !== design.costas.nome.valor) {
+        inputCostasNome.value = design.costas.nome.valor;
+      }
+      if (selectCostasNomeFonte) selectCostasNomeFonte.value = design.costas.nome.fonte;
+      if (inputCostasNomeCor) inputCostasNomeCor.value = design.costas.nome.cor;
+
+      if (inputCostasNumero) {
+        var numStr = design.costas.numero.valor === null ? '' : String(design.costas.numero.valor);
+        if (inputCostasNumero.value !== numStr) inputCostasNumero.value = numStr;
+      }
+      if (selectCostasNumeroFonte) selectCostasNumeroFonte.value = design.costas.numero.fonte;
+      if (inputCostasNumeroCor) inputCostasNumeroCor.value = design.costas.numero.cor;
+    }
+
+    function aplicarAlteracao(atualizarThumbs) {
+      design = Modelo.normalizar(design);
+      Modelo.salvar(design);
+      Render.renderizar(svgEl, design, lado);
+      sincronizarInputsComDesign();
+      if (atualizarThumbs) atualizarMiniaturas();
+    }
+
+    function definirLado(novoLado) {
+      var alvo = novoLado === 'costas' ? 'costas' : 'frente';
+      if (alvo === lado) return;
+      lado = alvo;
+      atualizarLadoUI();
+      Render.renderizar(svgEl, design, lado);
+    }
+
+    function ativarAba(nomeAba) {
+      for (var i = 0; i < botoesAba.length; i += 1) {
+        var btn = botoesAba[i];
+        var ativo = btn.dataset.abaAlvo === nomeAba;
+        btn.classList.toggle('ativo', ativo);
+        btn.setAttribute('aria-selected', ativo ? 'true' : 'false');
+      }
+      for (var j = 0; j < paineisAba.length; j += 1) {
+        var painel = paineisAba[j];
+        var visivel = painel.dataset.abaPainel === nomeAba;
+        painel.hidden = !visivel;
+      }
+      if (abaCorpo) {
+        abaCorpo.scrollTop = 0;
+      }
+    }
+
+    for (var a = 0; a < botoesAba.length; a += 1) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          ativarAba(btn.dataset.abaAlvo);
+        });
+      })(botoesAba[a]);
+    }
+
+    if (btnZoomMais) {
+      btnZoomMais.addEventListener('click', function () {
+        zoom = Math.min(2, Math.round((zoom + 0.2) * 100) / 100);
+        atualizarZoomUI();
+      });
+    }
+    if (btnZoomMenos) {
+      btnZoomMenos.addEventListener('click', function () {
+        zoom = Math.max(0.6, Math.round((zoom - 0.2) * 100) / 100);
+        atualizarZoomUI();
+      });
+    }
+    if (btnZoomReset) {
+      btnZoomReset.addEventListener('click', function () {
+        zoom = 1;
+        atualizarZoomUI();
+      });
+    }
+    if (btnGirar) {
+      btnGirar.addEventListener('click', function () {
+        definirLado(lado === 'frente' ? 'costas' : 'frente');
+      });
+    }
+    if (btnLadoFrente) {
+      btnLadoFrente.addEventListener('click', function () {
+        definirLado('frente');
+      });
+    }
+    if (btnLadoCostas) {
+      btnLadoCostas.addEventListener('click', function () {
+        definirLado('costas');
+      });
+    }
+
+    if (inputCorBase) {
+      inputCorBase.addEventListener('input', function () {
+        design.corBase = inputCorBase.value;
+        aplicarAlteracao(true);
+      });
+    }
+    if (inputCorDetalhe) {
+      inputCorDetalhe.addEventListener('input', function () {
+        design.corDetalhe = inputCorDetalhe.value;
+        aplicarAlteracao(true);
+      });
+    }
+    if (inputCorGola) {
+      inputCorGola.addEventListener('input', function () {
+        design.corGola = inputCorGola.value;
+        aplicarAlteracao(true);
+      });
+    }
+
+    function vincularFrenteTexto(el, fnAtualizar) {
+      if (!el) return;
+      el.addEventListener('focus', function () { definirLado('frente'); });
+      el.addEventListener('input', function () {
+        definirLado('frente');
+        fnAtualizar();
+        aplicarAlteracao(false);
+      });
+    }
+
+    function vincularCostas(el, fnAtualizar) {
+      if (!el) return;
+      el.addEventListener('focus', function () { definirLado('costas'); });
+      el.addEventListener('input', function () {
+        definirLado('costas');
+        fnAtualizar();
+        aplicarAlteracao(false);
+      });
+    }
+
+    vincularFrenteTexto(inputFrenteTexto, function () {
+      design.frente.texto.valor = limitarEntradaTexto(inputFrenteTexto, Modelo);
+    });
+    vincularFrenteTexto(selectFrenteFonte, function () {
+      design.frente.texto.fonte = selectFrenteFonte.value;
+    });
+    vincularFrenteTexto(inputFrenteCor, function () {
+      design.frente.texto.cor = inputFrenteCor.value;
+    });
+
+    vincularCostas(inputCostasNome, function () {
+      design.costas.nome.valor = limitarEntradaTexto(inputCostasNome, Modelo);
+    });
+    vincularCostas(selectCostasNomeFonte, function () {
+      design.costas.nome.fonte = selectCostasNomeFonte.value;
+    });
+    vincularCostas(inputCostasNomeCor, function () {
+      design.costas.nome.cor = inputCostasNomeCor.value;
+    });
+
+    vincularCostas(inputCostasNumero, function () {
+      var bruto = inputCostasNumero.value;
+      design.costas.numero.valor = bruto.trim() === '' ? null : Number(bruto);
+    });
+    vincularCostas(selectCostasNumeroFonte, function () {
+      design.costas.numero.fonte = selectCostasNumeroFonte.value;
+    });
+    vincularCostas(inputCostasNumeroCor, function () {
+      design.costas.numero.cor = inputCostasNumeroCor.value;
+    });
+
+    if (btnSalvar) {
+      btnSalvar.addEventListener('click', function () {
+        var ok = Modelo.salvar(design);
+        anunciar(ok ? 'Design salvo no navegador!' : 'Não foi possível salvar no armazenamento local.');
+      });
+    }
+
+    if (btnRestaurar) {
+      btnRestaurar.addEventListener('click', function () {
+        design = Modelo.padrao();
+        aplicarAlteracao(true);
+        anunciar('Camisa restaurada para o modelo padrão.');
+      });
+    }
+
+    if (btnBaixar) {
+      btnBaixar.addEventListener('click', function () {
+        btnBaixar.disabled = true;
+        anunciar('Gerando imagem PNG...');
+        Render.exportarPNG(svgEl)
+          .then(function (dataUrl) {
+            var link = d.createElement('a');
+            link.href = dataUrl;
+            link.download = 'minha-camisa-duda.png';
+            d.body.appendChild(link);
+            link.click();
+            d.body.removeChild(link);
+            anunciar('Imagem PNG gerada com sucesso!');
+          })
+          .catch(function () {
+            anunciar('Não foi possível baixar a imagem PNG neste navegador.');
+          })
+          .finally(function () {
+            btnBaixar.disabled = false;
+          });
+      });
+    }
+
+    montarGradeEstilos();
+    montarGradeEstampas();
+    montarPaletas();
+    ativarAba('design');
+    atualizarLadoUI();
+    atualizarZoomUI();
+    aplicarAlteracao(true);
+
+    return {
+      obterDesign: function () { return Modelo.normalizar(design); },
+      obterLado: function () { return lado; },
+      definirLado: definirLado
+    };
+  }
+
+  var api = {
+    NOMES_ESTILOS: NOMES_ESTILOS,
+    DESCRICOES_ESTILOS: DESCRICOES_ESTILOS,
+    NOMES_ESTAMPAS: NOMES_ESTAMPAS,
+    iniciar: iniciar
+  };
+
+  root.Duda = root.Duda || {};
+  root.Duda.CamisaUI = api;
+  if (typeof module !== 'undefined') module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

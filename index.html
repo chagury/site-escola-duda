@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escola da Duda — Futebol Feminino</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/quiz-banner.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script src="js/conteudo.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/tema.js"></script>
+  <script src="js/core/header.js"></script>
+  <script src="js/core/carrossel.js"></script>
+  <script src="js/core/home.js"></script>
+  <script src="js/core/noticias.js"></script>
+  <script>Duda.Tema.aplicarTema();</script>
+</head>
+<body>
+  <header id="topo"></header>
+
+  <main>
+    <!-- Hero Meio a Meio: Minigame/Quiz primeiro + Banner institucional A Escolinha -->
+    <section id="quiz" class="quiz-banner" aria-label="Quiz de Perfil e A Escolinha">
+      <div class="container">
+        <div id="hero-duplo" class="hero-duplo">
+          <!-- 1º: Banner do Minigame e Perfil -->
+          <article id="hero-card-quiz" class="hero-card-quiz">
+            <div class="quiz-arte-moldura">
+              <img id="quiz-banner-ilustracao" class="quiz-arte-img" src="assets/banners/00_home.png" alt="Ilustração da Escolinha da Duda — Cada menina tem seu jeito de jogar">
+            </div>
+            <div class="quiz-card-corpo">
+              <div id="quiz-completo" class="quiz-completo">
+                <p class="quiz-eyebrow">MINIGAME • CADA MENINA TEM SEU JEITO DE JOGAR</p>
+                <h1 class="quiz-titulo">Qual é o seu jeito de jogar?</h1>
+                <p class="quiz-subtitulo">Entre em campo pelo banco, responda 6&nbsp;perguntas com as&nbsp;jogadoras de cada setor e&nbsp;chute para o&nbsp;gol. Descubra os&nbsp;dois perfis que mais combinam com você e&nbsp;personalize as&nbsp;cores do&nbsp;site!</p>
+                <div class="quiz-acoes">
+                  <button id="btn-iniciar-quiz" type="button" class="btn btn-primario quiz-cta-principal">Jogar e descobrir meu perfil</button>
+                </div>
+              </div>
+
+              <div id="quiz-compacto" class="quiz-compacto" hidden>
+                <div>
+                  <p id="quiz-perfil-selo" class="quiz-eyebrow">SEU PERFIL</p>
+                  <h1 id="quiz-perfil-titulo" class="quiz-titulo">Seu jeito de jogar</h1>
+                  <p id="quiz-perfil-descricao" class="quiz-subtitulo"></p>
+                  <p id="quiz-perfil-microcopy" class="quiz-microcopy">Esse é o seu jeito de jogar hoje. Você pode mudar quando quiser!</p>
+                </div>
+                <div class="quiz-acoes">
+                  <button id="btn-refazer-quiz" type="button" class="btn btn-primario">Refazer quiz</button>
+                  <a class="btn btn-contorno" href="camisa.html">Minha Camisa</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2º: Banner de A Escolinha (integrado na página principal) -->
+          <article id="hero-card-escolinha" class="hero-card-escolinha">
+            <div id="hero-escolinha-conteudo"></div>
+          </article>
+        </div>
+
+        <!-- Palco expansível do minigame quando o jogo começa -->
+        <div id="quiz-palco" class="quiz-palco" hidden>
+          <div class="quiz-palco-topo">
+            <p class="quiz-palco-titulo">QUAL É O SEU JEITO DE JOGAR?</p>
+            <button id="btn-fechar-quiz" type="button" class="btn quiz-btn-voltar">✕ Voltar ao topo</button>
+          </div>
+          <div class="jogo-moldura">
+            <canvas id="jogo-canvas" class="jogo-canvas" width="320" height="240" aria-label="Minigame de futebol em pixel art da Escola da Duda"></canvas>
+            <div class="jogo-dialogo" aria-live="polite">
+              <div class="jogo-dialogo-topo">
+                <span class="jogo-falante"></span>
+                <span class="jogo-progresso"></span>
+              </div>
+              <p class="jogo-fala"></p>
+              <div class="jogo-opcoes" hidden></div>
+            </div>
+            <div class="jogo-resultado" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="escolinha" class="secao secao-escolinha" aria-labelledby="escolinha-titulo">
+      <div id="home-escolinha" class="container"></div>
+    </section>
+
+    <section id="unidades" class="secao secao-alternada secao-unidades" aria-label="Unidades e Horários">
+      <div id="home-unidades" class="container"></div>
+    </section>
+
+    <section id="idealizadora" class="secao secao-ideal">
+      <div id="home-idealizadora" class="container"></div>
+    </section>
+
+    <section id="noticias-home" class="secao secao-alternada" aria-label="Últimas Notícias">
+      <div class="container">
+        <div class="secao-topo-flex">
+          <div>
+            <p class="eyebrow">BLOG • ESCOLA DA DUDA</p>
+            <h2>Notícias em Destaque</h2>
+            <p>Acompanhe campeonatos, histórias e conquistas das nossas atletas.</p>
+          </div>
+          <a class="btn btn-contorno" href="noticias.html">Ver todas as notícias</a>
+        </div>
+        <div id="home-lista-noticias" class="noticias-grade"></div>
+      </div>
+    </section>
+
+    <section id="conteudo" class="secao">
+      <div class="container">
+        <h2>Faça Parte da Escola da Duda</h2>
+        <p>Treinos especializados, identidade própria dentro e fora de quadra e acompanhamento completo.</p>
+        <div class="grade-cards">
+          <article class="card">
+            <h3>Inscrições Abertas</h3>
+            <p>Confira todos os benefícios das nossas turmas em Porto Alegre e envie sua inscrição online.</p>
+            <a class="btn btn-primario" href="inscricoes.html">Fazer inscrição</a>
+          </article>
+          <article class="card">
+            <h3>Minha Camisa</h3>
+            <p>Personalize sua camisa casual com o D da Duda, o escudo da LFFSB, paletas de perfil, nome e número.</p>
+            <a class="btn btn-contorno" href="camisa.html">Criar camisa</a>
+          </article>
+          <article class="card">
+            <h3>Contato Direto</h3>
+            <p>Tire dúvidas pelo WhatsApp, e-mail ou acompanhe o dia a dia dos treinos no Instagram.</p>
+            <a class="btn btn-contorno" href="contato.html">Falar conosco</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <div class="rodape-marcas">
+        <img src="assets/logos/duda-petroleo.png" alt="Escola da Duda" width="90" height="50">
+        <span class="rodape-sep" aria-hidden="true"></span>
+        <a href="https://www.lffsb.com.br/" target="_blank" rel="noopener noreferrer"><img src="assets/logos/lffsb.png" alt="LFFSB — Liga de Futebol Feminino Sul Brasileira" width="56" height="56"></a>
+      </div>
+      <p>Escola da Duda • Futebol Feminino • Uma iniciativa LFFSB • (51) 99981-3693</p>
+    </div>
+  </footer>
+
+  <script src="js/quiz/perguntas.js"></script>
+  <script src="js/quiz/pontuacao.js"></script>
+  <script src="js/game/sprites.js"></script>
+  <script src="js/game/engine.js"></script>
+  <script src="js/game/cenas.js"></script>
+  <script src="js/game/main.js"></script>
+  <script>
+    Duda.Header.montarHeader(document, 'index.html');
+    Duda.Home.montarHome(document);
+    Duda.Noticias.montarNoticias(document, { containerId: 'home-lista-noticias', limite: 2 });
+    Duda.Game.montarBanner(document);
+  </script>
+</body>
+</html>

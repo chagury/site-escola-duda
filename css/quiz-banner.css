@@ -1,0 +1,430 @@
+/* ===== Seção Hero Meio a Meio: Minigame (1º) + Banner A Escolinha (2º) ===== */
+.quiz-banner {
+  position: relative;
+  overflow: hidden;
+  /* Mesmo respiro entre o banner e o card e entre o card e o fim da seção */
+  --hero-respiro: 2.5rem;
+  padding-block: 2.5rem var(--hero-respiro);
+  background: linear-gradient(180deg, var(--page-bg) 0%, var(--surface) 100%);
+  border-bottom: 1px solid var(--border-decorative);
+  transition: background-color 0.4s ease;
+}
+
+/* Quando o minigame entra em execução, a seção expande com fundo verde escuro */
+.quiz-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 38%, #16402b 0%, var(--cor-jogo-palco) 72%),
+    var(--cor-jogo-palco);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--jogo-fade) ease;
+  z-index: 0;
+}
+
+.quiz-banner.quiz-banner--jogando::after {
+  opacity: 1;
+}
+
+.quiz-banner--jogando .hero-duplo {
+  display: none;
+}
+
+.quiz-banner--jogando .quiz-palco {
+  animation: quiz-fade-in var(--jogo-fade) ease both;
+}
+
+@keyframes quiz-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.hero-duplo {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--hero-respiro);
+  align-items: stretch;
+}
+
+.hero-duplo[hidden],
+.quiz-completo[hidden],
+.quiz-compacto[hidden],
+.quiz-palco[hidden] {
+  display: none;
+}
+
+/* Card 1 (Esquerda): Banner do Minigame + Ilustração do Perfil */
+.hero-card-quiz {
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  background-color: var(--profile);
+  border: 2px solid var(--border-decorative);
+  box-shadow: 0 18px 40px var(--cor-sombra);
+  transition: background-color 0.45s ease, border-color 0.35s ease;
+}
+
+.quiz-arte-moldura {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 8.5;
+  overflow: hidden;
+  background-color: var(--profile);
+  border-bottom: 1px solid var(--border-decorative);
+}
+
+.quiz-arte-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  transition: transform 0.5s ease;
+}
+
+.hero-card-quiz:hover .quiz-arte-img {
+  transform: scale(1.02);
+}
+
+.quiz-card-corpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.85rem 2rem 2rem;
+  background: linear-gradient(180deg, var(--neutral-surface) 0%, var(--surface) 100%);
+}
+
+.quiz-eyebrow {
+  margin-bottom: 0.65rem;
+  font-family: var(--fonte-pixel);
+  font-size: 0.65rem;
+  line-height: 1.65;
+  letter-spacing: 0.06em;
+  color: var(--cta);
+}
+
+.quiz-titulo {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  line-height: 1.1;
+  margin-bottom: 0.85rem;
+  color: var(--text-primary);
+}
+
+@media (min-width: 961px) {
+  .hero-card-quiz .quiz-titulo { white-space: nowrap; }
+}
+
+.quiz-subtitulo {
+  font-size: 1.02rem;
+  text-wrap: pretty;
+  color: var(--text-secondary);
+  margin-bottom: 1.35rem;
+}
+
+.quiz-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: auto;
+}
+
+.quiz-cta-principal {
+  padding: 0.9rem 1.9rem;
+  font-size: 0.9rem;
+}
+
+.quiz-microcopy {
+  margin-top: 0.85rem;
+  margin-bottom: 16px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--cta);
+}
+
+/* Card 2 (Direita): Banner Institucional "A Escolinha" trazido para a página principal */
+.hero-card-escolinha {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.25rem 2.25rem 2rem;
+  border-radius: 1.5rem;
+  background-color: var(--neutral-surface);
+  border: 2px solid var(--border-decorative);
+  box-shadow: 0 18px 40px var(--cor-sombra);
+}
+
+.hero-escolinha-titulo {
+  font-size: clamp(1.65rem, 2.9vw, 2.3rem);
+  margin-bottom: 1rem;
+}
+
+.hero-escolinha-p {
+  font-size: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.hero-card-escolinha .numeros {
+  margin-block: 1.15rem 1.5rem;
+}
+
+.hero-escolinha-acoes {
+  margin-top: auto;
+}
+
+/* Palco expandido durante o jogo */
+.quiz-palco {
+  position: relative;
+  z-index: 1;
+  padding-block: 0.5rem 1.25rem;
+}
+
+.quiz-palco-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 680px;
+  margin: 0 auto 0.75rem;
+  gap: 1rem;
+}
+
+.quiz-palco-titulo {
+  margin: 0;
+  font-family: var(--fonte-pixel);
+  font-size: 0.7rem;
+  color: var(--cor-jogo-destaque);
+}
+
+.quiz-btn-voltar {
+  padding: 0.45rem 1rem;
+  font-size: 0.75rem;
+  border-color: var(--cor-jogo-borda);
+  color: var(--cor-jogo-texto);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.quiz-btn-voltar:hover {
+  background-color: var(--cor-jogo-fundo-2);
+  border-color: var(--cor-jogo-destaque);
+  color: var(--cor-jogo-destaque);
+}
+
+/* Carrossel reutilizável */
+.carrossel {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.carrossel-trilho {
+  display: flex;
+  transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.carrossel-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.carrossel--unico .carrossel-controles {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .quiz-banner {
+    --hero-respiro: 2rem;
+  }
+
+  .hero-card-escolinha,
+  .quiz-card-corpo {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .quiz-banner {
+    --hero-respiro: 1.5rem;
+    padding-top: 1.5rem;
+  }
+
+  .quiz-acoes .btn,
+  .hero-escolinha-acoes .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-banner::after,
+  .carrossel-trilho,
+  .quiz-arte-img {
+    transition: none;
+  }
+  .quiz-banner--jogando .quiz-palco {
+    animation: none;
+  }
+}
+
+/* Card do minigame: banner de ponta a ponta, encostado no header e nas
+   bordas da tela; o texto fica por cima, sobre um véu escuro. */
+.quiz-banner:not(.quiz-banner--jogando) {
+  padding-top: 0;
+}
+
+.hero-card-quiz {
+  display: grid;
+  grid-template-areas: "banner";
+  isolation: isolate;
+  /* Sai do .container e ocupa a largura toda (a seção corta o excedente) */
+  margin-inline: calc(50% - 50vw);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.hero-card-quiz > .quiz-arte-moldura,
+.hero-card-quiz > .quiz-card-corpo {
+  grid-area: banner;
+}
+
+.hero-card-quiz .quiz-arte-moldura {
+  aspect-ratio: auto;
+  height: 100%;
+  min-height: clamp(320px, 33vw, 640px);
+  border-bottom: 0;
+}
+
+.hero-card-quiz .quiz-arte-img {
+  object-position: right 30%;
+}
+
+.hero-card-quiz:hover .quiz-arte-img {
+  transform: none;
+}
+
+.hero-card-quiz .quiz-card-corpo {
+  position: relative;
+  z-index: 1;
+  justify-content: center;
+  padding-block: clamp(2rem, 5vw, 4rem);
+  /* Alinha o texto com o conteúdo do .container (max-width 1200px) */
+  padding-left: max(1.25rem, calc(50vw - 600px + 1.25rem));
+  padding-right: 60%;
+  background: linear-gradient(90deg,
+    rgba(1, 40, 52, 0.78) 0%,
+    rgba(1, 40, 52, 0.6) 40%,
+    rgba(1, 40, 52, 0.2) 60%,
+    rgba(1, 40, 52, 0) 72%);
+  color: #ffffff;
+  pointer-events: none;
+}
+
+.hero-card-quiz .quiz-card-corpo > * {
+  pointer-events: auto;
+}
+
+.hero-card-quiz .quiz-eyebrow {
+  font-size: 0.88rem;
+  margin-bottom: calc(0.65rem + 16px);
+}
+
+.hero-card-quiz .quiz-subtitulo {
+  font-size: 1.28rem;
+  margin-bottom: calc(1.35rem + 16px);
+}
+
+.hero-card-quiz .quiz-microcopy {
+  font-size: 1rem;
+}
+
+.hero-card-quiz .quiz-cta-principal,
+.hero-card-quiz .quiz-acoes .btn {
+  font-size: 1rem;
+}
+
+.hero-card-quiz .quiz-titulo {
+  font-size: clamp(2.2rem, 4vw, 3.25rem);
+  margin-bottom: calc(0.85rem + 16px);
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.hero-card-quiz .quiz-subtitulo {
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+
+.hero-card-quiz .quiz-eyebrow,
+.hero-card-quiz .quiz-microcopy {
+  color: #B4E1D8;
+}
+
+.hero-card-quiz .quiz-acoes {
+  margin-top: 0;
+}
+
+.hero-card-quiz .btn-primario {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #014054;
+}
+
+.hero-card-quiz .btn-primario:hover {
+  background-color: #B4E1D8;
+  border-color: #B4E1D8;
+  color: #014054;
+}
+
+.hero-card-quiz .btn-contorno {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+@media (max-width: 960px) {
+  .hero-card-quiz .quiz-card-corpo {
+    padding: 2rem 1.25rem;
+    justify-content: flex-end;
+    background: linear-gradient(180deg,
+      rgba(1, 40, 52, 0) 0%,
+      rgba(1, 40, 52, 0.55) 35%,
+      rgba(1, 40, 52, 0.82) 100%);
+  }
+
+  .hero-card-quiz .quiz-arte-moldura {
+    min-height: 0;
+  }
+
+  .hero-card-quiz .quiz-arte-img {
+    object-position: 45% top;
+  }
+}
+
+/* Descrição do perfil no banner: a 1ª linha termina numa palavra escolhida
+   (quebraBanner em tema.js) e dita a largura do bloco; o resto acompanha. */
+@media (min-width: 961px) {
+  .hero-card-quiz .quiz-card-corpo:has(.quiz-subtitulo--quebra) {
+    padding-right: 30%;
+  }
+
+  .quiz-subtitulo--quebra {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .quiz-subtitulo--quebra .quiz-subtitulo-linha1 {
+    display: block;
+  }
+
+  .quiz-subtitulo--quebra .quiz-subtitulo-resto {
+    display: block;
+    width: 0;
+    min-width: 100%;
+  }
+}
