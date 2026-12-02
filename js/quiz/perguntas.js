@@ -4,52 +4,68 @@
   var Perguntas = [
     {
       estacao: 'tecnico',
-      fala: '* Ei, caloura! O apito vai soar. Qual é o seu plano assim que pisar no gramado?',
+      fala: '* O que mais te dá vontade de entrar em campo?',
       opcoes: [
-        { texto: 'Fechar o gol com chave dupla!', classe: 'paredao' },
-        { texto: 'Ninguém passa da minha linha!', classe: 'xerifa' },
-        { texto: 'Ler o campo e pifar o time!', classe: 'maestra' },
-        { texto: 'Correr pro ataque e guardar!', classe: 'artilheira' }
+        { letra: 'A', texto: 'Encontrar minhas amigas.', perfil: 'uniao' },
+        { letra: 'B', texto: 'Me divertir e dar risada.', perfil: 'diversao' },
+        { letra: 'C', texto: 'Disputar uma partida emocionante.', perfil: 'competitiva' },
+        { letra: 'D', texto: 'Experimentar algo novo.', perfil: 'exploradora' },
+        { letra: 'E', texto: 'Dar o primeiro passo para realizar um sonho.', perfil: 'sonho' }
       ]
     },
     {
       estacao: 'goleiro',
-      fala: '* Pênalti decisivo aos 49 do segundo tempo! O coração dispara... o que você faz?',
+      fala: '* Como seria o seu treino perfeito?',
       opcoes: [
-        { texto: 'Organizo o rebote na área!', classe: 'xerifa' },
-        { texto: 'Encaro a batedora e salto!', classe: 'paredao' },
-        { texto: 'Já me preparo pro contra-ataque!', classe: 'artilheira' },
-        { texto: 'Aviso o canto pra goleira!', classe: 'maestra' }
+        { letra: 'A', texto: 'Aprender uma jogada que nunca tentei.', perfil: 'exploradora' },
+        { letra: 'B', texto: 'Participar de um campeonato.', perfil: 'competitiva' },
+        { letra: 'C', texto: 'Jogar livremente, sem muita preocupação.', perfil: 'diversao' },
+        { letra: 'D', texto: 'Treinar com alguém que admiro no futebol.', perfil: 'sonho' },
+        { letra: 'E', texto: 'Fazer atividades com minhas amigas.', perfil: 'uniao' }
       ]
     },
     {
       estacao: 'zaga',
-      fala: '* A rival vem driblando em alta velocidade na sua direção! Como você responde?',
+      fala: '* Se você pudesse escolher uma lembrança do futebol, qual seria?',
       opcoes: [
-        { texto: 'Cerco e forço o passe errado!', classe: 'maestra' },
-        { texto: 'Roubo a bola e já saio voando!', classe: 'artilheira' },
-        { texto: 'Fecho o ângulo como muralha!', classe: 'paredao' },
-        { texto: 'Dou o bote limpo na bola!', classe: 'xerifa' }
+        { letra: 'A', texto: 'Uma medalha de um campeonato emocionante.', perfil: 'competitiva' },
+        { letra: 'B', texto: 'Uma foto com minhas companheiras.', perfil: 'uniao' },
+        { letra: 'C', texto: 'Uma camisa autografada por uma jogadora que admiro.', perfil: 'sonho' },
+        { letra: 'D', texto: 'Uma história engraçada para contar.', perfil: 'diversao' },
+        { letra: 'E', texto: 'A descoberta de algo que não imaginava conseguir fazer.', perfil: 'exploradora' }
       ]
     },
     {
       estacao: 'meio',
-      fala: '* A bola caiu nos seus pés no meio do caos. Três marcadoras vêm aí! E agora?',
+      fala: '* Qual desses convites você aceitaria primeiro?',
       opcoes: [
-        { texto: 'Chapéu nela e parto pro gol!', classe: 'artilheira' },
-        { texto: 'Enfio um passe mágico no vazio!', classe: 'maestra' },
-        { texto: 'Protejo com o corpo e seguro!', classe: 'xerifa' },
-        { texto: 'Recuo seguro pra nossa defesa.', classe: 'paredao' }
+        { letra: 'A', texto: 'Conhecer os bastidores de um clube profissional.', perfil: 'sonho' },
+        { letra: 'B', texto: 'Participar de um torneio.', perfil: 'competitiva' },
+        { letra: 'C', texto: 'Experimentar diferentes posições no campo.', perfil: 'exploradora' },
+        { letra: 'D', texto: 'Jogar uma partida com as amigas.', perfil: 'uniao' },
+        { letra: 'E', texto: 'Participar de uma tarde de brincadeiras com bola.', perfil: 'diversao' }
       ]
     },
     {
       estacao: 'ataque',
-      fala: '* Último lance da partida! Você tá na cara do gol com a bola quicando. Vai!',
+      fala: '* O que faria você voltar para o próximo treino?',
       opcoes: [
-        { texto: 'Rolo pro lado pra quem tá livre!', classe: 'maestra' },
-        { texto: 'Bomba no ângulo sem dó!', classe: 'artilheira' },
-        { texto: 'Seguro a posse e garanto o 1x0!', classe: 'paredao' },
-        { texto: 'Brigo pela sobra até o apito!', classe: 'xerifa' }
+        { letra: 'A', texto: 'A vontade de descobrir mais.', perfil: 'exploradora' },
+        { letra: 'B', texto: 'A companhia das pessoas.', perfil: 'uniao' },
+        { letra: 'C', texto: 'A diversão que tive.', perfil: 'diversao' },
+        { letra: 'D', texto: 'A vontade de me preparar para o futuro.', perfil: 'sonho' },
+        { letra: 'E', texto: 'A emoção de uma nova disputa.', perfil: 'competitiva' }
+      ]
+    },
+    {
+      estacao: 'ponta',
+      fala: '* Para você, o futebol pode ser...',
+      opcoes: [
+        { letra: 'A', texto: 'Uma grande diversão.', perfil: 'diversao' },
+        { letra: 'B', texto: 'Um lugar para fazer amizades.', perfil: 'uniao' },
+        { letra: 'C', texto: 'Uma aventura cheia de descobertas.', perfil: 'exploradora' },
+        { letra: 'D', texto: 'Uma possibilidade de carreira.', perfil: 'sonho' },
+        { letra: 'E', texto: 'Uma oportunidade de competir.', perfil: 'competitiva' }
       ]
     }
   ];

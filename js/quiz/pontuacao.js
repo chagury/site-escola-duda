@@ -1,66 +1,86 @@
 (function (root) {
   'use strict';
 
-  var CLASSES_FALLBACK = ['paredao', 'xerifa', 'maestra', 'artilheira'];
-  var CLASSE_PADRAO_QUIZ = 'artilheira';
+  var PERFIS_ORDEM = ['uniao', 'diversao', 'competitiva', 'exploradora', 'sonho'];
 
-  function classeValida(id) {
-    if (root.Duda && root.Duda.Tema && typeof root.Duda.Tema.classeValida === 'function') {
-      return root.Duda.Tema.classeValida(id);
+  function perfilValido(id) {
+    if (root.Duda && root.Duda.Tema && typeof root.Duda.Tema.perfilValido === 'function') {
+      return root.Duda.Tema.perfilValido(id);
     }
     if (typeof require === 'function') {
       try {
         var tema = require('../core/tema.js');
-        if (tema && typeof tema.classeValida === 'function') {
-          return tema.classeValida(id);
+        if (tema && typeof tema.perfilValido === 'function') {
+          return tema.perfilValido(id);
         }
       } catch (_err) {
         // Segue com a lista interna caso o módulo de tema não esteja acessível.
       }
     }
-    return typeof id === 'string' && CLASSES_FALLBACK.indexOf(id) !== -1;
+    return typeof id === 'string' && PERFIS_ORDEM.indexOf(id) !== -1;
   }
 
   /**
-   * Calcula a classe predominante a partir das respostas do quiz.
-   * Em caso de empate, vence a classe empatada respondida por último.
+   * Calcula a pontuação de cada perfil e retorna os dois resultados de maior afinidade.
+   * Cada alternativa selecionada soma 1 ponto ao perfil correspondente.
+   * Quando há empate na maior pontuação, `empateTopo` é `true` para evitar prioridade arbitrária.
    */
-  function calcularClasse(respostas) {
-    if (!Array.isArray(respostas) || respostas.length === 0) {
-      return CLASSE_PADRAO_QUIZ;
-    }
-
-    var contagem = Object.create(null);
+  function calcularAfinidades(respostas) {
+    var placar = Object.create(null);
     var ultimoIndice = Object.create(null);
 
-    for (var i = 0; i < respostas.length; i += 1) {
-      var classe = respostas[i];
-      if (!classeValida(classe)) continue;
-      contagem[classe] = (contagem[classe] || 0) + 1;
-      ultimoIndice[classe] = i;
+    for (var p = 0; p < PERFIS_ORDEM.length; p += 1) {
+      var chave = PERFIS_ORDEM[p];
+      placar[chave] = 0;
+      ultimoIndice[chave] = -1;
     }
 
-    var melhorClasse = null;
-    var melhorContagem = 0;
-    var melhorIndice = -1;
-    var ids = Object.keys(contagem);
-
-    for (var j = 0; j < ids.length; j += 1) {
-      var id = ids[j];
-      var qtd = contagem[id];
-      var idx = ultimoIndice[id];
-      if (qtd > melhorContagem || (qtd === melhorContagem && idx > melhorIndice)) {
-        melhorClasse = id;
-        melhorContagem = qtd;
-        melhorIndice = idx;
+    if (Array.isArray(respostas)) {
+      for (var i = 0; i < respostas.length; i += 1) {
+        var item = respostas[i];
+        if (Array.isArray(item)) {
+          for (var k = 0; k < item.length; k += 1) {
+            if (perfilValido(item[k])) {
+              placar[item[k]] = (placar[item[k]] || 0) + 1;
+              ultimoIndice[item[k]] = i;
+            }
+          }
+        } else if (perfilValido(item)) {
+          placar[item] = (placar[item] || 0) + 1;
+          ultimoIndice[item] = i;
+        }
       }
     }
 
-    return melhorClasse || CLASSE_PADRAO_QUIZ;
+    var ordenados = PERFIS_ORDEM.slice().sort(function (a, b) {
+      if (placar[b] !== placar[a]) {
+        return placar[b] - placar[a];
+      }
+      if (ultimoIndice[b] !== ultimoIndice[a]) {
+        return ultimoIndice[b] - ultimoIndice[a];
+      }
+      return PERFIS_ORDEM.indexOf(a) - PERFIS_ORDEM.indexOf(b);
+    });
+
+    var primeiro = ordenados[0];
+    var segundo = ordenados[1];
+    var empateTopo = placar[primeiro] === placar[segundo];
+
+    return {
+      opcoes: [primeiro, segundo],
+      placar: placar,
+      empateTopo: empateTopo
+    };
+  }
+
+  function calcularPerfil(respostas) {
+    return calcularAfinidades(respostas).opcoes[0];
   }
 
   var api = {
-    calcularClasse: calcularClasse
+    PERFIS_ORDEM: PERFIS_ORDEM,
+    calcularAfinidades: calcularAfinidades,
+    calcularPerfil: calcularPerfil
   };
 
   root.Duda = root.Duda || {};
