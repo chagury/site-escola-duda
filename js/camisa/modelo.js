@@ -36,10 +36,8 @@
   ];
 
   var FONTES = [
-    'Bebas Neue',
-    'Permanent Marker',
-    'Oswald',
-    'Cinzel',
+    'Playwrite US Trad',
+    'Clear Sans',
     'Press Start 2P'
   ];
 
@@ -64,7 +62,7 @@
       frente: {
         texto: {
           valor: 'DUDA FC',
-          fonte: 'Bebas Neue',
+          fonte: 'Clear Sans',
           cor: '#f5f5fa',
           x: 50,
           y: 56
@@ -73,17 +71,16 @@
       costas: {
         nome: {
           valor: 'DUDA',
-          fonte: 'Bebas Neue',
+          fonte: 'Clear Sans',
           cor: '#f5f5fa',
           y: 22
         },
         numero: {
           valor: 10,
-          fonte: 'Bebas Neue',
+          fonte: 'Clear Sans',
           cor: '#6fd0c3',
           y: 58
-        },
-        posicao: 'Atacante'
+        }
       }
     };
   }
@@ -154,8 +151,8 @@
           valor: normalizarTexto(textoRaw.valor, base.frente.texto.valor),
           fonte: normalizarItemLista(textoRaw.fonte, FONTES, base.frente.texto.fonte),
           cor: normalizarCor(textoRaw.cor, base.frente.texto.cor),
-          x: normalizarPercentual(textoRaw.x, base.frente.texto.x),
-          y: normalizarPercentual(textoRaw.y, base.frente.texto.y)
+          x: base.frente.texto.x,
+          y: base.frente.texto.y
         }
       },
       costas: {
@@ -163,15 +160,14 @@
           valor: normalizarTexto(nomeRaw.valor, base.costas.nome.valor),
           fonte: normalizarItemLista(nomeRaw.fonte, FONTES, base.costas.nome.fonte),
           cor: normalizarCor(nomeRaw.cor, base.costas.nome.cor),
-          y: normalizarPercentual(nomeRaw.y, base.costas.nome.y)
+          y: base.costas.nome.y
         },
         numero: {
           valor: normalizarNumero(numeroRaw.valor, base.costas.numero.valor),
           fonte: normalizarItemLista(numeroRaw.fonte, FONTES, base.costas.numero.fonte),
           cor: normalizarCor(numeroRaw.cor, base.costas.numero.cor),
-          y: normalizarPercentual(numeroRaw.y, base.costas.numero.y)
-        },
-        posicao: normalizarTexto(costasRaw.posicao, base.costas.posicao)
+          y: base.costas.numero.y
+        }
       }
     };
   }

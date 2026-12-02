@@ -299,21 +299,19 @@
   }
 
   function pesoFonte(fonte) {
-    return fonte === 'Oswald' || fonte === 'Cinzel' ? '700' : '400';
+    return fonte === 'Clear Sans' ? '700' : '400';
   }
 
   function calcularTamanhoFonte(texto, fonte, tamanhoBase, larguraMax) {
     var chars = Array.from(String(texto || '')).length || 1;
     var fatorLargura = 0.58;
     if (fonte === 'Press Start 2P') fatorLargura = 0.96;
-    else if (fonte === 'Permanent Marker') fatorLargura = 0.66;
-    else if (fonte === 'Cinzel') fatorLargura = 0.72;
-    else if (fonte === 'Bebas Neue') fatorLargura = 0.5;
+    else if (fonte === 'Playwrite US Trad') fatorLargura = 0.78;
+    else if (fonte === 'Clear Sans') fatorLargura = 0.62;
 
     var ajustado = tamanhoBase;
     if (fonte === 'Press Start 2P') ajustado = tamanhoBase * 0.66;
-    else if (fonte === 'Cinzel') ajustado = tamanhoBase * 0.88;
-    else if (fonte === 'Permanent Marker') ajustado = tamanhoBase * 0.92;
+    else if (fonte === 'Playwrite US Trad') ajustado = tamanhoBase * 0.78;
 
     var estimado = chars * ajustado * fatorLargura;
     if (estimado > larguraMax) {
@@ -523,38 +521,43 @@
     desenharPunhosDetalhe(doc, grupo, molde, det);
   }
 
-  function desenharDobrasTecido(doc, destino, molde) {
+  function desenharDobrasTecido(doc, destino, defs, molde, uid) {
+    // Desfoque para que as dobras virem sombreado difuso, sem contorno visível
+    var filtroId = uid + '-dobras-blur';
+    var filtro = criarNo(doc, 'filter', {
+      id: filtroId,
+      x: '-20%',
+      y: '-20%',
+      width: '140%',
+      height: '140%'
+    });
+    filtro.appendChild(criarNo(doc, 'feGaussianBlur', { stdDeviation: '6' }));
+    defs.appendChild(filtro);
+
     var gDobras = criarNo(doc, 'g', {
       'data-camisa-parte': 'dobras',
-      'pointer-events': 'none'
+      'pointer-events': 'none',
+      filter: 'url(#' + filtroId + ')'
     });
 
     for (var i = 0; i < molde.dobras.length; i += 1) {
       var dobra = molde.dobras[i];
-      // Vale suave da dobra (sombra)
+      // Vale da dobra bem sutil
       gDobras.appendChild(criarNo(doc, 'path', {
         d: dobra.d,
         fill: 'none',
-        stroke: 'rgba(0, 0, 0, ' + dobra.opSombra + ')',
+        stroke: 'rgba(0, 0, 0, ' + Math.round(dobra.opSombra * 40) / 100 + ')',
+        'stroke-width': String(dobra.largura * 1.4),
+        'stroke-linecap': 'round'
+      }));
+      // Leve reflexo ao lado do vinco
+      gDobras.appendChild(criarNo(doc, 'path', {
+        d: dobra.d,
+        fill: 'none',
+        stroke: 'rgba(255, 255, 255, ' + Math.round(dobra.opLuz * 35) / 100 + ')',
         'stroke-width': String(dobra.largura),
-        'stroke-linecap': 'round'
-      }));
-      // Núcleo mais fundo da dobra
-      gDobras.appendChild(criarNo(doc, 'path', {
-        d: dobra.d,
-        fill: 'none',
-        stroke: 'rgba(0, 0, 0, ' + Math.round(dobra.opSombra * 65) / 100 + ')',
-        'stroke-width': String(Math.max(2.5, dobra.largura * 0.36)),
-        'stroke-linecap': 'round'
-      }));
-      // Crista iluminada adjacente ao vinco para criar relevo 3D realista
-      gDobras.appendChild(criarNo(doc, 'path', {
-        d: dobra.d,
-        fill: 'none',
-        stroke: 'rgba(255, 255, 255, ' + dobra.opLuz + ')',
-        'stroke-width': String(Math.max(2, dobra.largura * 0.42)),
         'stroke-linecap': 'round',
-        transform: 'translate(2.4 -1.6)'
+        transform: 'translate(6 -3)'
       }));
     }
 
@@ -562,7 +565,7 @@
     gDobras.appendChild(criarNo(doc, 'path', {
       d: molde.barraCostura,
       fill: 'none',
-      stroke: 'rgba(0, 0, 0, 0.16)',
+      stroke: 'rgba(0, 0, 0, 0.08)',
       'stroke-width': '10',
       'stroke-linecap': 'round'
     }));
@@ -894,10 +897,6 @@
       'paint-order': 'stroke fill'
     });
     if (opts.parte) textoEl.setAttribute('data-camisa-parte', opts.parte);
-    if (opts.arrastavel) {
-      textoEl.setAttribute('data-arrastavel', opts.arrastavel);
-      textoEl.setAttribute('cursor', 'grab');
-    }
     textoEl.textContent = opts.valor;
     return textoEl;
   }
@@ -1044,14 +1043,15 @@
     }));
 
     // Dobras orgânicas do tecido conforme o corte
-    desenharDobrasTecido(doc, corpoClip, molde);
+    desenharDobrasTecido(doc, corpoClip, defs, molde, uid);
 
     if (lado === 'frente') {
       // As duas logos institucionais fixas sempre visíveis no peito
       desenharLogosFixasFrente(doc, corpoClip, design, molde, uid);
 
       if (design.frente.texto.valor !== '') {
-        var posTexto = percentualParaSvg(design.frente.texto.x, design.frente.texto.y, molde.id);
+        // Padrão de camisa de time: patrocínio logo abaixo dos escudos, no peito
+        var posTexto = { x: VIEWBOX_W / 2, y: molde.peitoY + molde.logoTam / 2 + Math.round(40 * molde.fatorTexto) };
         corpoClip.appendChild(criarTextoSvg(doc, {
           valor: design.frente.texto.valor,
           fonte: design.frente.texto.fonte,
@@ -1062,8 +1062,7 @@
           larguraMax: molde.area.largura + 6,
           espacamento: '1.5',
           contorno: '1.8',
-          parte: 'texto-frente',
-          arrastavel: 'texto'
+          parte: 'texto-frente'
         }));
       }
 
@@ -1090,23 +1089,12 @@
         'pointer-events': 'none'
       }));
     } else {
-      if (design.costas.posicao !== '') {
-        corpoClip.appendChild(criarTextoSvg(doc, {
-          valor: design.costas.posicao,
-          fonte: design.costas.nome.fonte,
-          cor: design.costas.nome.cor,
-          x: VIEWBOX_W / 2,
-          y: molde.area.y - 6,
-          tamanhoBase: Math.round(12 * molde.fatorTexto),
-          larguraMax: molde.area.largura - 12,
-          espacamento: '2.5',
-          contorno: '1',
-          parte: 'posicao'
-        }));
-      }
+      // Padrão de camisa de time: nome logo abaixo da gola e número grande logo abaixo do nome
+      var nomeY = molde.area.y + Math.round(10 * molde.fatorTexto);
+      var numeroY = nomeY + Math.round(80 * molde.fatorTexto);
 
       if (design.costas.nome.valor !== '') {
-        var posNome = percentualParaSvg(50, design.costas.nome.y, molde.id);
+        var posNome = { y: nomeY };
         corpoClip.appendChild(criarTextoSvg(doc, {
           valor: design.costas.nome.valor,
           fonte: design.costas.nome.fonte,
@@ -1122,7 +1110,7 @@
       }
 
       if (design.costas.numero.valor !== null && design.costas.numero.valor !== undefined) {
-        var posNumero = percentualParaSvg(50, design.costas.numero.y, molde.id);
+        var posNumero = { y: numeroY };
         corpoClip.appendChild(criarTextoSvg(doc, {
           valor: String(design.costas.numero.valor),
           fonte: design.costas.numero.fonte,
@@ -1150,18 +1138,10 @@
       var nome = nomes[i];
       var uri = fontes[nome];
       if (!uri) continue;
-      if (nome === 'Oswald' || nome === 'Cinzel') {
-        regras.push(
-          "@font-face{font-family:'" + nome + "';font-style:normal;font-weight:700;src:url('" + uri + "') format('woff2');}"
-        );
-        regras.push(
-          "@font-face{font-family:'" + nome + "';font-style:normal;font-weight:400;src:url('" + uri + "') format('woff2');}"
-        );
-      } else {
-        regras.push(
-          "@font-face{font-family:'" + nome + "';font-style:normal;font-weight:400;src:url('" + uri + "') format('woff2');}"
-        );
-      }
+      var peso = nome === 'Clear Sans' ? '700' : '400';
+      regras.push(
+        "@font-face{font-family:'" + nome + "';font-style:normal;font-weight:" + peso + ";src:url('" + uri + "') format('woff2');}"
+      );
     }
     return regras.join('\n');
   }

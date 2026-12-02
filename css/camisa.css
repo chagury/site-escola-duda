@@ -159,15 +159,8 @@
   -webkit-user-select: none;
 }
 
-.camisa-svg [data-arrastavel] {
-  touch-action: none;
-  cursor: grab;
-}
 
 .camisa-svg.arrastando,
-.camisa-svg.arrastando [data-arrastavel] {
-  cursor: grabbing;
-}
 
 .camisa-palco-rodape {
   flex-shrink: 0;

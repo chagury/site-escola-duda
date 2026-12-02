@@ -92,20 +92,14 @@
     var inputFrenteTexto = d.getElementById('frente-texto-valor');
     var selectFrenteFonte = d.getElementById('frente-texto-fonte');
     var inputFrenteCor = d.getElementById('frente-texto-cor');
-    var rangeFrenteX = d.getElementById('frente-texto-x');
-    var rangeFrenteY = d.getElementById('frente-texto-y');
 
     var inputCostasNome = d.getElementById('costas-nome-valor');
     var selectCostasNomeFonte = d.getElementById('costas-nome-fonte');
     var inputCostasNomeCor = d.getElementById('costas-nome-cor');
-    var rangeCostasNomeY = d.getElementById('costas-nome-y');
 
     var inputCostasNumero = d.getElementById('costas-numero-valor');
     var selectCostasNumeroFonte = d.getElementById('costas-numero-fonte');
     var inputCostasNumeroCor = d.getElementById('costas-numero-cor');
-    var rangeCostasNumeroY = d.getElementById('costas-numero-y');
-
-    var inputCostasPosicao = d.getElementById('costas-posicao');
 
     var botoesAba = d.querySelectorAll('[data-aba-alvo]');
     var paineisAba = d.querySelectorAll('[data-aba-painel]');
@@ -306,7 +300,7 @@
       }
       if (dicaPalcoEl) {
         dicaPalcoEl.textContent = lado === 'frente'
-          ? 'Dica: arraste o texto na frente da camisa para ajustar a posição (mouse ou toque).'
+          ? 'Dica: altere cores, fontes e textos no painel. Posições são fixas.'
           : 'Visualizando as costas: ajuste nome, número e posição no painel.';
       }
     }
@@ -326,15 +320,12 @@
       }
       if (selectFrenteFonte) selectFrenteFonte.value = design.frente.texto.fonte;
       if (inputFrenteCor) inputFrenteCor.value = design.frente.texto.cor;
-      if (rangeFrenteX) rangeFrenteX.value = String(Math.round(design.frente.texto.x));
-      if (rangeFrenteY) rangeFrenteY.value = String(Math.round(design.frente.texto.y));
 
       if (inputCostasNome && inputCostasNome.value !== design.costas.nome.valor) {
         inputCostasNome.value = design.costas.nome.valor;
       }
       if (selectCostasNomeFonte) selectCostasNomeFonte.value = design.costas.nome.fonte;
       if (inputCostasNomeCor) inputCostasNomeCor.value = design.costas.nome.cor;
-      if (rangeCostasNomeY) rangeCostasNomeY.value = String(Math.round(design.costas.nome.y));
 
       if (inputCostasNumero) {
         var numStr = design.costas.numero.valor === null ? '' : String(design.costas.numero.valor);
@@ -342,11 +333,6 @@
       }
       if (selectCostasNumeroFonte) selectCostasNumeroFonte.value = design.costas.numero.fonte;
       if (inputCostasNumeroCor) inputCostasNumeroCor.value = design.costas.numero.cor;
-      if (rangeCostasNumeroY) rangeCostasNumeroY.value = String(Math.round(design.costas.numero.y));
-
-      if (inputCostasPosicao && inputCostasPosicao.value !== design.costas.posicao) {
-        inputCostasPosicao.value = design.costas.posicao;
-      }
     }
 
     function aplicarAlteracao(atualizarThumbs) {
@@ -472,12 +458,6 @@
     vincularFrenteTexto(inputFrenteCor, function () {
       design.frente.texto.cor = inputFrenteCor.value;
     });
-    vincularFrenteTexto(rangeFrenteX, function () {
-      design.frente.texto.x = Number(rangeFrenteX.value);
-    });
-    vincularFrenteTexto(rangeFrenteY, function () {
-      design.frente.texto.y = Number(rangeFrenteY.value);
-    });
 
     vincularCostas(inputCostasNome, function () {
       design.costas.nome.valor = limitarEntradaTexto(inputCostasNome, Modelo);
@@ -487,9 +467,6 @@
     });
     vincularCostas(inputCostasNomeCor, function () {
       design.costas.nome.cor = inputCostasNomeCor.value;
-    });
-    vincularCostas(rangeCostasNomeY, function () {
-      design.costas.nome.y = Number(rangeCostasNomeY.value);
     });
 
     vincularCostas(inputCostasNumero, function () {
@@ -502,79 +479,6 @@
     vincularCostas(inputCostasNumeroCor, function () {
       design.costas.numero.cor = inputCostasNumeroCor.value;
     });
-    vincularCostas(rangeCostasNumeroY, function () {
-      design.costas.numero.y = Number(rangeCostasNumeroY.value);
-    });
-
-    vincularCostas(inputCostasPosicao, function () {
-      design.costas.posicao = limitarEntradaTexto(inputCostasPosicao, Modelo);
-    });
-
-    // Arrastar apenas o texto frontal via Pointer Events (logos são fixas no peito)
-    var arrasto = null;
-
-    function eventoParaPercentual(evt) {
-      var rect = svgEl.getBoundingClientRect();
-      if (!rect || !rect.width || !rect.height) return { x: 50, y: 50 };
-      var svgX = ((evt.clientX - rect.left) / rect.width) * Render.VIEWBOX_W;
-      var svgY = ((evt.clientY - rect.top) / rect.height) * Render.VIEWBOX_H;
-      return Render.svgParaPercentual(svgX, svgY, design.estilo);
-    }
-
-    svgEl.addEventListener('pointerdown', function (evt) {
-      if (lado !== 'frente') return;
-      if (evt.pointerType === 'mouse' && evt.button !== 0) return;
-
-      var alvo = evt.target && typeof evt.target.closest === 'function'
-        ? evt.target.closest('[data-arrastavel="texto"]')
-        : null;
-      if (!alvo) return;
-
-      var ponto = eventoParaPercentual(evt);
-      arrasto = {
-        pointerId: evt.pointerId,
-        offsetX: design.frente.texto.x - ponto.x,
-        offsetY: design.frente.texto.y - ponto.y
-      };
-
-      if (typeof evt.preventDefault === 'function') evt.preventDefault();
-      if (typeof svgEl.setPointerCapture === 'function') {
-        try {
-          svgEl.setPointerCapture(evt.pointerId);
-        } catch (_err) {
-          // Ignora caso o ambiente não suporte pointer capture
-        }
-      }
-      svgEl.classList.add('arrastando');
-    });
-
-    svgEl.addEventListener('pointermove', function (evt) {
-      if (!arrasto || evt.pointerId !== arrasto.pointerId) return;
-      var ponto = eventoParaPercentual(evt);
-      var novoX = Math.min(100, Math.max(0, ponto.x + arrasto.offsetX));
-      var novoY = Math.min(100, Math.max(0, ponto.y + arrasto.offsetY));
-
-      design.frente.texto.x = Math.round(novoX * 10) / 10;
-      design.frente.texto.y = Math.round(novoY * 10) / 10;
-      aplicarAlteracao(false);
-    });
-
-    function finalizarArrasto(evt) {
-      if (!arrasto || evt.pointerId !== arrasto.pointerId) return;
-      arrasto = null;
-      svgEl.classList.remove('arrastando');
-      if (typeof svgEl.releasePointerCapture === 'function') {
-        try {
-          svgEl.releasePointerCapture(evt.pointerId);
-        } catch (_err) {
-          // Ignora caso já tenha sido liberado
-        }
-      }
-      anunciar('Texto reposicionado e salvo.');
-    }
-
-    svgEl.addEventListener('pointerup', finalizarArrasto);
-    svgEl.addEventListener('pointercancel', finalizarArrasto);
 
     if (btnSalvar) {
       btnSalvar.addEventListener('click', function () {

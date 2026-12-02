@@ -207,10 +207,8 @@ describe('Duda.Camisa (modelo)', () => {
       'pinstripes'
     ]);
     assert.deepEqual(Camisa.FONTES, [
-      'Bebas Neue',
-      'Permanent Marker',
-      'Oswald',
-      'Cinzel',
+      'Playwrite US Trad',
+      'Clear Sans',
       'Press Start 2P'
     ]);
   });
@@ -235,7 +233,7 @@ describe('Duda.Camisa (modelo)', () => {
     assert.equal(a.frente.logo, undefined);
     assert.equal(a.frente.logoLiga, undefined);
     assert.ok(a.costas && a.costas.nome && a.costas.numero);
-    assert.equal(typeof a.costas.posicao, 'string');
+    assert.equal(a.costas.posicao, undefined);
   });
 
   it('normalizar(null), normalizar({}) e payloads legados com logo/logoLiga migram limpos', () => {
@@ -274,7 +272,7 @@ describe('Duda.Camisa (modelo)', () => {
       costas: { posicao: 'MEIO-CAMPISTA' }
     });
     assert.equal(Array.from(frenteLonga.frente.texto.valor).length, 12);
-    assert.equal(Array.from(frenteLonga.costas.posicao).length, 12);
+    assert.equal(frenteLonga.costas.posicao, undefined);
 
     const vazios = Camisa.normalizar({
       frente: { texto: { valor: '' } },
@@ -282,7 +280,7 @@ describe('Duda.Camisa (modelo)', () => {
     });
     assert.equal(vazios.frente.texto.valor, '');
     assert.equal(vazios.costas.nome.valor, '');
-    assert.equal(vazios.costas.posicao, '');
+    assert.equal(vazios.costas.posicao, undefined);
 
     const emojis = Camisa.normalizar({
       costas: { nome: { valor: '🏆'.repeat(15) } },
@@ -308,7 +306,7 @@ describe('Duda.Camisa (modelo)', () => {
     assert.equal(Camisa.normalizar({ costas: { numero: { valor: null } } }).costas.numero.valor, null);
   });
 
-  it('normalizar faz clamp de x/y entre 0 e 100 e valida estilo, estampa, fonte e cores hex', () => {
+  it('normalizar fixa posições de texto/número e valida estilo, estampa, fonte e cores hex', () => {
     const Camisa = require('../js/camisa/modelo.js');
     const base = Camisa.padrao();
 
@@ -322,7 +320,7 @@ describe('Duda.Camisa (modelo)', () => {
         texto: { x: -5, y: 120, fonte: 'Comic Sans', cor: '#12345' }
       },
       costas: {
-        nome: { y: 200, fonte: 'Oswald', cor: '#00ff88' },
+        nome: { y: 200, fonte: 'Playwrite US Trad', cor: '#00ff88' },
         numero: { y: -1, fonte: 'Desconhecida', cor: 'azul' }
       }
     });
@@ -332,14 +330,14 @@ describe('Duda.Camisa (modelo)', () => {
     assert.equal(norm.corBase, base.corBase);
     assert.equal(norm.corDetalhe, '#aabbcc');
     assert.equal(norm.corGola, base.corGola);
-    assert.equal(norm.frente.texto.x, 0);
-    assert.equal(norm.frente.texto.y, 100);
+    assert.equal(norm.frente.texto.x, base.frente.texto.x);
+    assert.equal(norm.frente.texto.y, base.frente.texto.y);
     assert.equal(norm.frente.texto.fonte, base.frente.texto.fonte);
     assert.equal(norm.frente.texto.cor, base.frente.texto.cor);
-    assert.equal(norm.costas.nome.y, 100);
-    assert.equal(norm.costas.nome.fonte, 'Oswald');
+    assert.equal(norm.costas.nome.y, base.costas.nome.y);
+    assert.equal(norm.costas.nome.fonte, 'Playwrite US Trad');
     assert.equal(norm.costas.nome.cor, '#00ff88');
-    assert.equal(norm.costas.numero.y, 0);
+    assert.equal(norm.costas.numero.y, base.costas.numero.y);
     assert.equal(norm.costas.numero.fonte, base.costas.numero.fonte);
     assert.equal(norm.costas.numero.cor, base.costas.numero.cor);
   });
@@ -438,8 +436,8 @@ describe('Duda.CamisaRender — 4 modelagens anatômicas, realismo e logos fixas
       assert.equal(logoLffsb.getAttribute('data-arrastavel'), null);
       assert.equal(svg.querySelector('[data-arrastavel="logo"]'), null);
       assert.equal(svg.querySelector('[data-arrastavel="logoLiga"]'), null);
-      // Apenas o texto frontal continua arrastável
-      assert.ok(svg.querySelector('[data-arrastavel="texto"]'));
+      // Nada é arrastável: texto e número têm posição fixa
+      assert.equal(svg.querySelector('[data-arrastavel]'), null);
 
       // Peito direito de quem veste = esquerda do visor (x < 200) para Duda
       // Peito esquerdo de quem veste = direita do visor (x > 200) para LFFSB
@@ -491,7 +489,7 @@ describe('Duda.CamisaRender — 4 modelagens anatômicas, realismo e logos fixas
         const xmlCostas = svg.serializar();
         assert.ok(xmlCostas.includes('DUDA'), `${estilo}/${estampa} costas deve exibir nome`);
         assert.ok(xmlCostas.includes('>9<'), `${estilo}/${estampa} costas deve exibir número`);
-        assert.ok(xmlCostas.includes('Atacante'), `${estilo}/${estampa} costas deve exibir posição`);
+        assert.ok(!xmlCostas.includes('Atacante'), `${estilo}/${estampa} costas não exibe posição em campo`);
 
         if (estilo === 'cropped') {
           const numEl = svg.querySelector('[data-camisa-parte="numero"]');
@@ -521,7 +519,7 @@ describe('Duda.CamisaRender — 4 modelagens anatômicas, realismo e logos fixas
     assert.equal(svgSemNum.querySelector('[data-camisa-parte="numero"]'), null);
   });
 
-  it('exportarPNG embute as 5 fontes e as 2 logos em base64 sem mix-blend-mode', async () => {
+  it('exportarPNG embute as 3 fontes e as 2 logos em base64 sem mix-blend-mode', async () => {
     const Camisa = require('../js/camisa/modelo.js');
     const FontesBase64 = require('../js/camisa/fontes-base64.js');
     const Render = require('../js/camisa/render.js');
@@ -714,7 +712,7 @@ describe('Duda.CamisaUI — estilos, estampas, 3 abas sem logo e layout fixo', (
     }
   });
 
-  it('monta os 4 estilos e 12 estampas, sincroniza o corte nas miniaturas e arrasta apenas o texto frontal', () => {
+  it('monta os 4 estilos e 12 estampas, sincroniza o corte nas miniaturas e não permite arrastar texto nem número', () => {
     const CamisaUI = require('../js/camisa/ui.js');
     const Render = require('../js/camisa/render.js');
     const { doc, svg } = montarDocCamisaUI();
@@ -738,21 +736,14 @@ describe('Duda.CamisaUI — estilos, estampas, 3 abas sem logo e layout fixo', (
     const thumbSvg = botoesEstampa[0].querySelector('svg');
     assert.equal(thumbSvg.getAttribute('data-estilo'), 'cropped');
 
-    // Clique em logo fixa NÃO inicia arrasto; clique no texto frontal arrasta dentro da área do corte ativo
-    const logoDuda = svg.querySelector('[data-camisa-parte="logo-duda"]');
-    const posTextoAntes = Object.assign({}, api.obterDesign().frente.texto);
-    svg.dispatchEvent({ type: 'pointerdown', pointerType: 'mouse', button: 0, pointerId: 1, clientX: 155, clientY: 136, target: logoDuda });
-    svg.dispatchEvent({ type: 'pointermove', pointerId: 1, clientX: 220, clientY: 200 });
-    svg.dispatchEvent({ type: 'pointerup', pointerId: 1 });
-    assert.deepEqual(api.obterDesign().frente.texto, posTextoAntes);
-
-    const textoEl = svg.querySelector('[data-arrastavel="texto"]');
-    const inicioSvg = Render.percentualParaSvg(posTextoAntes.x, posTextoAntes.y, 'cropped');
-    svg.dispatchEvent({ type: 'pointerdown', pointerType: 'mouse', button: 0, pointerId: 2, clientX: inicioSvg.x, clientY: inicioSvg.y, target: textoEl });
-    svg.dispatchEvent({ type: 'pointermove', pointerId: 2, clientX: Render.MOLDES.cropped.area.x + Render.MOLDES.cropped.area.largura, clientY: Render.MOLDES.cropped.area.y + Render.MOLDES.cropped.area.altura });
+    // Arrastar no palco não altera posições (texto e número são fixos)
+    const textoEl = svg.querySelector('[data-camisa-parte="texto-frente"]') || svg;
+    const posAntes = JSON.stringify(api.obterDesign());
+    svg.dispatchEvent({ type: 'pointerdown', pointerType: 'mouse', button: 0, pointerId: 2, clientX: 200, clientY: 200, target: textoEl });
+    svg.dispatchEvent({ type: 'pointermove', pointerId: 2, clientX: 300, clientY: 300 });
     svg.dispatchEvent({ type: 'pointerup', pointerId: 2 });
-    assert.equal(api.obterDesign().frente.texto.x, 100);
-    assert.equal(api.obterDesign().frente.texto.y, 100);
+    assert.equal(JSON.stringify(api.obterDesign()), posAntes);
+    assert.equal(doc.getElementById ? doc.getElementById('frente-texto-y') : null, null);
   });
 
   it('camisa.html remove controles e aba de logos e mantém 3 abas (Design, Cores, Texto) com #grade-estilos', () => {
