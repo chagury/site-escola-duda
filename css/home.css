@@ -215,7 +215,9 @@
 .ods-bloco {
   display: grid;
   gap: 0.85rem;
+  flex: 1 1 280px;
   max-width: 580px;
+  min-width: 0;
 }
 
 .ods {
@@ -226,7 +228,10 @@
 }
 
 .ods-imagem {
-  max-width: 380px;
+  display: block;
+  width: 100%;
+  max-width: min(380px, 100%);
+  height: auto;
   border-radius: 0.65rem;
   border: 1px solid var(--border-decorative);
 }
