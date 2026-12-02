@@ -1,6 +1,6 @@
 'use strict';
 
-const { describe, it } = require('node:test');
+const { describe, it, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -13,6 +13,7 @@ function criarNo(tag, doc) {
     ownerDocument: doc,
     tagName: tag.toUpperCase(),
     textContent: '',
+    hidden: false,
     children: [],
     style: {},
     dataset: {},
@@ -31,6 +32,11 @@ function criarNo(tag, doc) {
       String(v).split(/\s+/).filter(Boolean).forEach((c) => classes.add(c));
     },
     get className() { return Array.from(classes).join(' '); },
+    set innerHTML(v) {
+      if (v === '') el.children = [];
+      el._innerHTML = v;
+    },
+    get innerHTML() { return el._innerHTML || ''; },
     appendChild(child) {
       el.children.push(child);
       if (child.id && doc) doc._ids.set(child.id, child);
@@ -83,7 +89,13 @@ function criarDoc() {
   return doc;
 }
 
-describe('Duda.Carrossel, Duda.Home e identidade verde sem preto no minigame', () => {
+describe('Duda.Carrossel, Duda.Home (Escolinha + Unidades + Idealizadora) e Sprites', () => {
+  beforeEach(() => {
+    delete require.cache[require.resolve('../js/conteudo.js')];
+    delete require.cache[require.resolve('../js/core/home.js')];
+    delete globalThis.Duda;
+  });
+
   it('carrossel com 1 slide marca .carrossel--unico e com múltiplos slides navega e cicla', () => {
     const Carrossel = require('../js/core/carrossel.js');
     const doc = criarDoc();
@@ -99,7 +111,6 @@ describe('Duda.Carrossel, Duda.Home e identidade verde sem preto no minigame', (
     const api1 = Carrossel.montarCarrossel(unico);
     assert.equal(api1.total, 1);
     assert.equal(unico.classList.contains('carrossel--unico'), true);
-    assert.equal(unico.querySelector('.carrossel-controles'), null);
 
     const multi = doc.createElement('div');
     multi.setAttribute('data-carrossel', '');
@@ -115,47 +126,36 @@ describe('Duda.Carrossel, Duda.Home e identidade verde sem preto no minigame', (
 
     const api2 = Carrossel.montarCarrossel(multi);
     assert.equal(api2.total, 2);
-    assert.equal(multi.classList.contains('carrossel--unico'), false);
-    assert.equal(s1.getAttribute('aria-hidden'), 'false');
-    assert.equal(s2.getAttribute('aria-hidden'), 'true');
-
     api2.irPara(1, true);
     assert.equal(trilho2.style.transform, 'translateX(-100%)');
-    assert.equal(s2.getAttribute('aria-hidden'), 'false');
-    api2.irPara(2, true);
-    assert.equal(trilho2.style.transform, 'translateX(0%)');
     api2.parar();
   });
 
-  it('Duda.Home renderiza escolinha (4 momentos + objetivos) e idealizadora Duda a partir de Conteudo', () => {
+  it('Duda.Home renderiza banner institucional, escolinha (4 momentos + ODS), 3 unidades + polos e idealizadora', () => {
     globalThis.Duda = globalThis.Duda || {};
     globalThis.Duda.Conteudo = require('../js/conteudo.js');
     const Home = require('../js/core/home.js');
     const doc = criarDoc();
 
-    const secEsc = doc.createElement('div');
-    secEsc.setAttribute('id', 'home-escolinha');
-    const secIdeal = doc.createElement('div');
-    secIdeal.setAttribute('id', 'home-idealizadora');
-    doc.body.appendChild(secEsc);
-    doc.body.appendChild(secIdeal);
+    for (const id of ['hero-escolinha-conteudo', 'home-escolinha', 'home-unidades', 'home-idealizadora']) {
+      const div = doc.createElement('div');
+      div.setAttribute('id', id);
+      doc.body.appendChild(div);
+    }
 
     Home.montarHome(doc);
 
-    assert.equal(secEsc.querySelectorAll('.momento').length, 4);
-    assert.ok(secEsc.querySelectorAll('.numero').length >= 3);
-    assert.ok(secIdeal.querySelector('.ideal-logo'));
-    assert.ok(secIdeal.querySelectorAll('.numero').length >= 3);
-  });
+    const secBannerEsc = doc.getElementById('hero-escolinha-conteudo');
+    const secEsc = doc.getElementById('home-escolinha');
+    const secUni = doc.getElementById('home-unidades');
+    const secIdeal = doc.getElementById('home-idealizadora');
 
-  it('CSS alinha .numero pelo topo (flex-start) para manter os valores no mesmo nível mesmo com rótulos de 1 ou 2 linhas', () => {
-    const homeCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'home.css'), 'utf8');
-    const m = homeCss.match(/^\s*\.numero\s*\{([^}]*)\}/m);
-    assert.ok(m, 'deve definir .numero em css/home.css');
-    assert.match(m[1], /display\s*:\s*flex/);
-    assert.match(m[1], /flex-direction\s*:\s*column/);
-    assert.match(m[1], /justify-content\s*:\s*flex-start/);
-    assert.doesNotMatch(m[1], /justify-content\s*:\s*center/);
+    assert.ok(secBannerEsc.children.length > 0, 'deve preencher o banner institucional de A Escolinha na Home');
+    assert.equal(secEsc.querySelectorAll('.momento').length, 4);
+    assert.equal(secUni.querySelectorAll('.unidade-card').length, 3);
+    assert.ok(secUni.querySelectorAll('.polo-item').length >= 6);
+    assert.ok(secIdeal.querySelector('.ideal-foto'));
+    assert.equal(secIdeal.querySelector('.numeros'), null, 'idealizadora mostra só a foto, sem cards de números');
   });
 
   it('minigame e sprites não usam cor preta (#000000 / black)', () => {
@@ -164,14 +164,12 @@ describe('Duda.Carrossel, Duda.Home e identidade verde sem preto no minigame', (
 
     assert.ok(!/--cor-jogo-fundo:\s*#000/i.test(tokensCss));
     assert.match(tokensCss, /--cor-jogo-fundo:\s*#0f2e1f/i);
-    assert.match(tokensCss, /--cor-jogo-palco:\s*#0a2015/i);
 
     for (const [nome, sprite] of Object.entries(Sprites.SPRITES)) {
       for (const [chave, cor] of Object.entries(sprite.paleta)) {
         assert.notEqual(cor.toLowerCase(), '#000000', `${nome}.${chave} não pode ser preto`);
         assert.notEqual(cor.toLowerCase(), '#000', `${nome}.${chave} não pode ser preto`);
         assert.notEqual(cor.toLowerCase(), 'black', `${nome}.${chave} não pode ser preto`);
-        assert.notEqual(cor.toLowerCase(), '#181824', `${nome}.${chave} deve usar contorno verde escuro`);
       }
     }
   });

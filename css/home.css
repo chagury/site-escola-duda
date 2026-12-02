@@ -1,8 +1,4 @@
-/* ===== Página inicial: escolinha + idealizadora ===== */
-
-.carrossel:not(.carrossel--unico) .quiz-hero {
-  padding-bottom: 5rem;
-}
+/* ===== Página inicial, Unidades, Inscrições e Notícias ===== */
 
 /* ---- Números de destaque ---- */
 .numeros {
@@ -10,10 +6,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
   margin: 0;
-  border: 1px solid var(--cor-borda);
+  border: 1px solid var(--border-decorative);
   border-radius: 1rem;
   overflow: hidden;
-  background-color: var(--cor-borda);
+  background-color: var(--border-decorative);
 }
 
 .numero {
@@ -21,24 +17,24 @@
   flex-direction: column;
   justify-content: flex-start;
   gap: 0.35rem;
-  padding: 1.35rem 1rem;
-  background-color: var(--cor-fundo-card);
+  padding: 1.25rem 0.9rem;
+  background-color: var(--surface);
   text-align: center;
 }
 
 .numero-valor {
   font-family: var(--fonte-titulo);
   font-weight: 800;
-  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
   line-height: 1;
-  color: var(--cor-destaque);
+  color: var(--cta);
 }
 
 .numero-rotulo {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   line-height: 1.35;
-  color: var(--cor-texto-suave);
+  color: var(--text-secondary);
 }
 
 /* ---- Lista com marcador ---- */
@@ -53,20 +49,19 @@
 .lista-check li {
   position: relative;
   padding-left: 1.85rem;
-  color: var(--cor-texto);
+  color: var(--text-primary);
 }
 
 .lista-check li::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 0.32em;
-  width: 1.1rem;
-  height: 1.1rem;
+  top: 0.34em;
+  width: 1.05rem;
+  height: 1.05rem;
   border-radius: 9999px;
-  background-color: var(--cor-primaria);
-  box-shadow: inset 0 0 0 4px var(--cor-fundo-card);
-  border: 2px solid var(--cor-primaria);
+  background-color: var(--profile);
+  border: 2.5px solid var(--cta);
 }
 
 .lista-check--2col {
@@ -77,44 +72,58 @@
 
 /* ---- Escolinha ---- */
 .secao-escolinha {
-  padding-block: 5rem;
-  background:
-    linear-gradient(180deg, var(--cor-fundo) 0%, var(--cor-fundo-2) 100%);
+  padding-block: 4.5rem;
+  background-color: var(--page-bg);
 }
 
 .escolinha-topo {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   align-items: center;
-  gap: 3rem;
-  margin-bottom: 3rem;
+  gap: 2.75rem;
+  margin-bottom: 2.75rem;
 }
 
 .escolinha-intro {
-  font-size: 1.15rem;
-  max-width: 58ch;
+  font-size: 1.12rem;
+  max-width: 60ch;
+}
+
+.escolinha-foto-destaque {
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 2px solid var(--border-decorative);
+  box-shadow: 0 14px 32px var(--cor-sombra);
+  aspect-ratio: 16 / 10;
+}
+
+.escolinha-foto-destaque img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .escolinha-grade {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
-  margin-bottom: 3.5rem;
+  margin-bottom: 3.25rem;
 }
 
 .bloco {
   padding: 2rem;
   border-radius: 1rem;
-  border: 1px solid var(--cor-borda);
-  background-color: var(--cor-fundo-card);
+  border: 1px solid var(--border-decorative);
+  background-color: var(--neutral-surface);
+  box-shadow: 0 8px 24px var(--cor-sombra);
 }
 
 .bloco h3 {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.15rem;
 }
 
 .bloco-metodologia {
-  border-top: 4px solid var(--cor-primaria);
+  border-top: 4px solid var(--cta);
 }
 
 .momentos-topo {
@@ -122,7 +131,7 @@
 }
 
 .momentos-topo h3 {
-  font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
   text-transform: uppercase;
 }
 
@@ -139,40 +148,45 @@
   position: relative;
   padding: 1.6rem 1.35rem 1.4rem;
   border-radius: 1rem;
-  border: 1px solid var(--cor-borda);
-  background-color: var(--cor-fundo);
+  border: 1.5px solid var(--border-decorative);
+  background-color: var(--neutral-surface);
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .momento:hover {
-  border-color: var(--cor-destaque);
+  border-color: var(--cta);
   transform: translateY(-3px);
 }
 
 .momento-num {
-  display: block;
-  margin-bottom: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 0.5rem;
+  background-color: var(--profile);
+  margin-bottom: 0.75rem;
   font-family: var(--fonte-titulo);
   font-weight: 800;
-  font-size: 2.25rem;
+  font-size: 1.5rem;
   line-height: 1;
-  color: var(--cor-primaria);
+  color: var(--brand);
 }
 
 .momento h4 {
   font-size: 1.05rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  margin-bottom: 1rem;
+  margin-bottom: 0.85rem;
 }
 
 .momento-rotulo {
   margin: 0.9rem 0 0.4rem;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--cor-destaque);
+  color: var(--cta);
 }
 
 .momento-lista {
@@ -181,11 +195,11 @@
   display: grid;
   gap: 0.3rem;
   font-size: 0.92rem;
-  color: var(--cor-texto);
+  color: var(--text-primary);
 }
 
 .momento-lista--sub {
-  color: var(--cor-texto-suave);
+  color: var(--text-secondary);
 }
 
 .escolinha-rodape {
@@ -193,24 +207,157 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1.75rem;
   padding-top: 2rem;
-  border-top: 1px solid var(--cor-borda);
+  border-top: 1px solid var(--border-decorative);
 }
 
-.escolinha-rodape .ods {
+.ods-bloco {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 580px;
+}
+
+.ods {
   margin: 0;
-  max-width: 52ch;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ods-imagem {
+  max-width: 380px;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border-decorative);
 }
 
 .escolinha-rodape .acoes-linha {
   margin-top: 0;
 }
 
+/* ---- Unidades ---- */
+.secao-unidades {
+  padding-block: 4.5rem;
+}
+
+.secao-cabecalho {
+  max-width: 68ch;
+  margin-bottom: 2.25rem;
+}
+
+.unidades-grade {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 2.5rem;
+}
+
+.unidade-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.unidade-foto {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-decorative);
+}
+
+.unidade-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.unidade-card > :not(.unidade-foto) {
+  margin-inline: 1.5rem;
+}
+
+.unidade-selo {
+  margin-top: 1.35rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cta);
+}
+
+.unidade-endereco {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+}
+
+.unidade-agenda {
+  display: grid;
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border-decorative);
+}
+
+.unidade-dias {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--brand);
+  margin-bottom: 0.25rem;
+}
+
+.unidade-turmas {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.unidade-card > .btn {
+  margin-bottom: 1.5rem;
+}
+
+.polos-bloco {
+  padding: 1.85rem 2rem;
+  border-radius: 1rem;
+  background-color: var(--neutral-surface);
+  border: 1px solid var(--border-decorative);
+}
+
+.polos-titulo {
+  margin-bottom: 1.15rem;
+}
+
+.polos-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.polo-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border-decorative);
+}
+
+.polo-cidade {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--brand);
+}
+
+.polo-locais {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
 /* ---- Idealizadora ---- */
 .secao-ideal {
-  padding-block: 5rem;
+  padding-block: 4.5rem;
 }
 
 .ideal-grade {
@@ -220,33 +367,18 @@
   gap: 3.5rem;
 }
 
-.ideal-selo {
-  display: grid;
-  gap: 1.5rem;
-  justify-items: center;
-  padding: 2.5rem 2rem 2rem;
-  border-radius: 1.5rem;
-  background-color: var(--cor-fundo-card);
-  border: 1px solid var(--cor-borda);
-  transition: background-color 0.5s ease, border-color 0.4s ease;
-}
-
-.ideal-logo {
-  width: min(220px, 60%);
-  height: auto;
-}
-
-.ideal-selo .numeros {
+.ideal-foto {
   width: 100%;
-}
-
-.ideal-selo .numero {
-  padding: 1rem 0.5rem;
-  background-color: var(--cor-fundo);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 45% 30%;
+  border-radius: 1.5rem;
+  border: 1.5px solid var(--border-decorative);
 }
 
 .ideal-apelido {
-  color: var(--cor-destaque);
+  color: var(--cta);
 }
 
 .ideal-texto h3 {
@@ -254,9 +386,168 @@
   margin-bottom: 1rem;
 }
 
+/* ---- Notícias (Home e Página Notícias) ---- */
+.noticias-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+
+.noticia-card {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.noticia-midia {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border-decorative);
+}
+
+.noticia-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.noticia-corpo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.6rem;
+}
+
+.noticia-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.noticia-tag {
+  display: inline-block;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  background-color: var(--profile);
+  color: var(--brand);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.noticia-data {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.noticia-titulo {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  margin-bottom: 0.75rem;
+}
+
+.noticia-resumo {
+  margin-bottom: 1.15rem;
+}
+
+.noticia-completo {
+  margin-bottom: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-decorative);
+}
+
+.noticia-completo[hidden] {
+  display: none;
+}
+
+.noticia-paragrafo {
+  white-space: pre-line;
+  color: var(--text-primary);
+}
+
+.noticia-fonte-link {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.noticia-acoes {
+  margin-top: auto;
+}
+
+.secao-topo-flex {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.secao-topo-flex p {
+  margin-bottom: 0;
+}
+
+/* ---- Página Inscrições ---- */
+.inscricoes-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.inscricoes-info {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.inscricoes-foto-card {
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 2px solid var(--border-decorative);
+  box-shadow: 0 14px 32px var(--cor-sombra);
+  max-height: 400px;
+}
+
+.inscricoes-foto-card img {
+  width: 100%;
+  height: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.inscricoes-contatos-rapidos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.inscricoes-form-card {
+  padding: 2rem;
+}
+
+.inscricoes-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
 /* ---- Responsivo ---- */
 @media (max-width: 1024px) {
   .momentos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .unidades-grade {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -264,20 +555,25 @@
 @media (max-width: 860px) {
   .escolinha-topo,
   .escolinha-grade,
-  .ideal-grade {
+  .ideal-grade,
+  .noticias-grade,
+  .inscricoes-layout,
+  .unidades-grade {
     grid-template-columns: 1fr;
     gap: 1.75rem;
   }
 
   .secao-escolinha,
+  .secao-unidades,
   .secao-ideal {
-    padding-block: 3.5rem;
+    padding-block: 3.25rem;
   }
 }
 
 @media (max-width: 560px) {
   .momentos,
-  .lista-check--2col {
+  .lista-check--2col,
+  .inscricoes-grid-2 {
     grid-template-columns: 1fr;
   }
 
@@ -285,14 +581,14 @@
     font-size: 0.75rem;
   }
 
-  .bloco {
-    padding: 1.5rem;
+  .bloco,
+  .inscricoes-form-card {
+    padding: 1.4rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .momento,
-  .ideal-selo {
+  .momento {
     transition: none;
   }
 }
